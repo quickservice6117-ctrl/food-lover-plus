@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f15a24">
+<title>Food Lover Plus | Delivery Dashboard</title>
+<style>
+:root{--orange:#f15a24;--ink:#26221f;--muted:#746d67;--bg:#fffaf5;--line:#eee4dc}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans Bengali",sans-serif}
+header{background:#fff;padding:14px max(4%,16px);display:flex;justify-content:space-between;align-items:center;box-shadow:0 2px 16px #0000000b;position:sticky;top:0;z-index:2}
+.brand{font-weight:900;font-size:19px}.brand span{color:var(--orange)}main{max-width:950px;margin:24px auto;padding:0 14px}
+.panel,.login,.job{background:#fff;border:1px solid var(--line);border-radius:16px;padding:17px;margin-bottom:15px}
+.login{max-width:440px;margin:45px auto}.hidden{display:none!important}
+input,button{font:inherit;border-radius:10px;padding:11px;border:1px solid var(--line)}input{width:100%;margin:7px 0}
+button{cursor:pointer;background:#fff}.primary{background:var(--orange);color:white;border-color:var(--orange);font-weight:750}
+.muted{color:var(--muted)}.small{font-size:13px}.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.row>*{flex:1}
+.tabs{display:flex;gap:8px;margin:14px 0;flex-wrap:wrap}.tab.active{background:#fff0e8;border-color:#ffc6ad;color:#b83c16}
+.job{padding:14px}.job h3{margin:0 0 8px}.pill{display:inline-block;padding:4px 9px;background:#f4eee8;border-radius:20px;font-size:12px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.actions button{font-size:14px}
+#message{white-space:pre-wrap;color:#a53b1b;padding:8px 0}.status{padding:12px;background:#fff6ee;border-radius:12px;margin:10px 0}
+a{color:#b83c16}@media(max-width:600px){header{padding:12px}.brand{font-size:16px}}
+</style>
+</head>
+<body>
+<header><div class="brand">🛵 Food Lover <span>Plus Delivery</span></div><button id="logout" class="hidden">Logout</button></header>
+<main>
+<section id="authBox" class="login">
+  <h2>Delivery Man Login / Registration</h2>
+  <p class="muted">Gmail ও Password দিয়ে Login করুন। নতুন হলে Registration করুন।</p>
+  <input id="name" placeholder="আপনার পূর্ণ নাম (নতুন অ্যাকাউন্টে)" autocomplete="name">
+  <input id="phone" type="tel" placeholder="মোবাইল নম্বর: 01XXXXXXXXX" autocomplete="tel">
+  <input id="email" type="email" placeholder="Gmail" autocomplete="username">
+  <input id="password" type="password" placeholder="Password (কমপক্ষে ৬ অক্ষর)" autocomplete="current-password">
+  <div class="row"><button id="registerBtn" class="primary">নতুন Registration</button><button id="loginBtn">Login</button></div>
+  <div id="authMsg" class="small"></div>
+</section>
+
+<section id="appBox" class="hidden">
+  <div class="panel">
+    <h2 id="welcome">Delivery Dashboard</h2>
+    <div id="approvalStatus" class="status">অ্যাকাউন্ট যাচাই হচ্ছে...</div>
+    <div class="row">
+      <button id="startGps" class="primary">📍 Live GPS চালু করুন</button>
+      <button id="stopGps">GPS বন্ধ করুন</button>
+    </div>
+    <p id="gpsInfo" class="muted small">GPS চালু করতে ফোনের Location ও Browser permission Allow করুন।</p>
+    <p class="small muted">GPS শেয়ার করতে এই পেজ খোলা ও ফোন সচল রাখতে হবে। Browser বন্ধ/ফোন Sleep হলে আপডেট থেমে যেতে পারে।</p>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" data-tab="assigned">আমার অর্ডার</button>
+    <button class="tab" data-tab="profile">আমার তথ্য</button>
+  </div>
+  <section id="assignedPanel" class="panel">
+    <div class="row"><h2>Assign করা অর্ডার</h2><button id="refreshOrders">Refresh</button></div>
+    <div id="ordersList" class="muted">লোড হচ্ছে...</div>
+  </section>
+  <section id="profilePanel" class="panel hidden">
+    <h2>Delivery Profile</h2><div id="profileInfo" class="muted"></div>
+  </section>
+</section>
+<div id="message"></div>
+</main>
+
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js';
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js';
+import { getFirestore, doc, getDoc, setDoc, collection, query, where, getDocs, updateDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js';
+import { getDatabase, ref, set, remove, serverTimestamp as rtdbTimestamp } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-database.js';
+
+const firebaseConfig={
+ apiKey:'AIzaSyBzwNFjIS7APTJcsKxfrEIR5zHeJrUDGR8',
+ authDomain:'food-lover-plus.firebaseapp.com',
+ databaseURL:'https://food-lover-plus-default-rtdb.asia-southeast1.firebasedatabase.app/',
+ projectId:'food-lover-plus',
+ storageBucket:'food-lover-plus.firebasestorage.app',
+ messagingSenderId:'874000236314',
+ appId:'1:874000236314:web:ef7cf4696439b7d8eef6a'
+};
+const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app),rtdb=getDatabase(app);
+const $=id=>document.getElementById(id);let currentUser=null,profile=null,watchId=null;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const say=t=>$('message').textContent=t;
+const validPhone=p=>/^01[3-9]\d{8}$/.test(p);
+$('registerBtn').onclick=async()=>{
+ const name=$('name').value.trim(),phone=$('phone').value.replace(/[\s-]/g,''),email=$('email').value.trim(),password=$('password').value;
+ if(name.length<2||!validPhone(phone)||!email||password.length<6){$('authMsg').textContent='নাম, সঠিক ১১ সংখ্যার ফোন, Gmail ও কমপক্ষে ৬ অক্ষরের Password দিন।';return;}
+ $('authMsg').textContent='Registration হচ্ছে...';
+ try{
+   const cred=await createUserWithEmailAndPassword(auth,email,password);
+   await setDoc(doc(db,'deliveryMen',cred.user.uid),{name,phone,email,status:'pending',updatedAt:serverTimestamp()});
+   $('authMsg').textContent='Registration সফল। Admin অনুমোদন দিলে Login করে কাজ শুরু করতে পারবেন।';
+ }catch(e){$('authMsg').textContent='Registration হয়নি: '+e.message;}
+};
+$('loginBtn').onclick=async()=>{
+ $('authMsg').textContent='Login হচ্ছে...';
+ try{await signInWithEmailAndPassword(auth,$('email').value.trim(),$('password').value);}
+ catch(e){$('authMsg').textContent='Login হয়নি: '+e.message;}
+};
+$('logout').onclick=async()=>{await stopGPS();await signOut(auth);};
+onAuthStateChanged(auth,async user=>{
+ currentUser=user;
+ if(!user){$('authBox').classList.remove('hidden');$('appBox').classList.add('hidden');$('logout').classList.add('hidden');return;}
+ $('authBox').classList.add('hidden');$('appBox').classList.remove('hidden');$('logout').classList.remove('hidden');
+ await loadProfile();
+});
+async function loadProfile(){
+ try{
+  const snap=await getDoc(doc(db,'deliveryMen',currentUser.uid));
+  if(!snap.exists()){ $('approvalStatus').textContent='এই Gmail দিয়ে Delivery Registration পাওয়া যায়নি।';$('ordersList').textContent='প্রোফাইল নেই। Logout করে Registration করুন।';return;}
+  profile=snap.data();$('welcome').textContent='স্বাগতম, '+profile.name;
+  $('profileInfo').innerHTML=`নাম: ${esc(profile.name)}<br>ফোন: ${esc(profile.phone)}<br>ইমেইল: ${esc(profile.email)}<br>স্ট্যাটাস: ${esc(profile.status)}`;
+  if(profile.status==='pending'){$('approvalStatus').textContent='আপনার আবেদন Admin-এর অনুমোদনের অপেক্ষায় আছে।';$('ordersList').textContent='অনুমোদন পাওয়ার পর Assign করা অর্ডার দেখতে পারবেন।';}
+  else if(profile.status==='rejected'){$('approvalStatus').textContent='আপনার আবেদন অনুমোদিত হয়নি। Admin-এর সঙ্গে যোগাযোগ করুন।';$('ordersList').textContent='অ্যাকাউন্টে অর্ডার দেওয়া বন্ধ আছে।';}
+  else if(profile.status==='approved'){$('approvalStatus').textContent='আপনার অ্যাকাউন্ট Approved। Assign করা অর্ডার নিতে পারবেন।';await loadOrders();}
+  else {$('approvalStatus').textContent='অ্যাকাউন্ট স্ট্যাটাস অজানা: '+esc(profile.status);}
+ }catch(e){$('approvalStatus').textContent='প্রোফাইল লোড হয়নি: '+e.message;}
+}
+async function loadOrders(){
+ if(!profile||profile.status!=='approved')return;
+ $('ordersList').textContent='অর্ডার লোড হচ্ছে...';
+ try{
+  const q=query(collection(db,'orders'),where('deliveryManId','==',currentUser.uid));
+  const snap=await getDocs(q);
+  const orders=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
+  if(!orders.length){$('ordersList').textContent='এখনো কোনো অর্ডার Assign করা হয়নি।';return;}
+  $('ordersList').innerHTML=orders.map(o=>{
+   const c=o.customer||{},loc=String(c.location||'').split(',').map(x=>x.trim());
+   const mapUrl=loc.length===2&&loc.every(x=>Number.isFinite(Number(x)))?`https://www.google.com/maps?q=${encodeURIComponent(c.location)}`:'';
+   return `<article class="job"><h3>অর্ডার #${esc(o.id.slice(0,8))} <span class="pill">${esc(o.status)}</span></h3>
+   <p><b>গ্রাহক:</b> ${esc(c.name)} · ${esc(c.phone)}</p><p><b>ঠিকানা:</b> ${esc(c.address)}</p>
+   <p><b>GPS:</b> ${esc(c.location||'নেই')}</p>${mapUrl?`<p><a target="_blank" rel="noopener" href="${mapUrl}">Google Maps-এ Customer Location দেখুন</a></p>`:''}
+   <p><b>পণ্য:</b> ${(o.items||[]).map(i=>`${esc(i.name)} × ${esc(i.qty)}`).join(', ')}</p><p><b>মোট:</b> ৳${esc(o.total)}</p>
+   <div class="actions"><button data-status="${esc(o.id)}" data-value="accepted">Accept</button><button data-status="${esc(o.id)}" data-value="picked_up">Picked Up</button><button data-status="${esc(o.id)}" data-value="out_for_delivery">Out for Delivery</button><button class="primary" data-status="${esc(o.id)}" data-value="delivered">Delivered</button></div></article>`;
+  }).join('');
+  $('ordersList').querySelectorAll('[data-status]').forEach(b=>b.onclick=()=>updateOrder(b.dataset.status,b.dataset.value));
+ }catch(e){$('ordersList').textContent='অর্ডার লোড হয়নি: '+e.message;}
+}
+async function updateOrder(id,status){
+ try{await updateDoc(doc(db,'orders',id),{status,updatedAt:serverTimestamp()});say('অর্ডারের Status আপডেট হয়েছে।');await loadOrders();}
+ catch(e){say('Status আপডেট হয়নি: '+e.message);}
+}
+$('refreshOrders').onclick=loadOrders;
+async function startGPS(){
+ if(!currentUser||!profile||profile.status!=='approved'){say('শুধু Approved Delivery Man GPS শেয়ার করতে পারবেন।');return;}
+ if(!navigator.geolocation){say('এই ব্রাউজারে GPS সুবিধা নেই।');return;}
+ if(watchId!==null)return;
+ $('gpsInfo').textContent='বর্তমান GPS খোঁজা হচ্ছে...';
+ watchId=navigator.geolocation.watchPosition(async pos=>{
+  const data={latitude:pos.coords.latitude,longitude:pos.coords.longitude,accuracy:pos.coords.accuracy,updatedAt:rtdbTimestamp()};
+  try{await set(ref(rtdb,'deliveryLocations/'+currentUser.uid),data);$('gpsInfo').textContent=`Live GPS চালু · Accuracy প্রায় ${Math.round(pos.coords.accuracy)} মিটার · ${new Date().toLocaleTimeString()}`;}
+  catch(e){$('gpsInfo').textContent='GPS Firebase-এ পাঠানো যায়নি: '+e.message+' (Realtime Database Rules পরীক্ষা করুন)';}
+ },err=>{
+  $('gpsInfo').textContent=err.code===1?'Location Permission Allow করুন।':'GPS পাওয়া যাচ্ছে না। ফোনের Location চালু করুন।';
+  if(watchId!==null){navigator.geolocation.clearWatch(watchId);watchId=null;}
+ },{enableHighAccuracy:true,maximumAge:5000,timeout:20000});
+}
+async function stopGPS(){
+ if(watchId!==null){navigator.geolocation.clearWatch(watchId);watchId=null;}
+ if(currentUser){try{await remove(ref(rtdb,'deliveryLocations/'+currentUser.uid));}catch(e){$('gpsInfo').textContent='GPS বন্ধ, তবে RTDB থেকে পুরোনো অবস্থান মুছতে Rules অনুমতি দেয়নি।';return;}}
+ $('gpsInfo').textContent='Live GPS বন্ধ করা হয়েছে।';
+}
+$('startGps').onclick=startGPS;$('stopGps').onclick=stopGPS;
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{
+ document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));b.classList.add('active');
+ $('assignedPanel').classList.toggle('hidden',b.dataset.tab!=='assigned');$('profilePanel').classList.toggle('hidden',b.dataset.tab!=='profile');
+});
+</script>
+</body></html>
