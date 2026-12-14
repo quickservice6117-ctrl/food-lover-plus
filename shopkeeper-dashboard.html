@@ -1,0 +1,295 @@
+
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Food Lover Plus - Shopkeeper</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f2f6f3;font-family:Arial,sans-serif;color:#183326}
+header{background:#087443;color:white;padding:20px;text-align:center}
+main{max-width:650px;margin:22px auto;padding:14px}
+.card{background:white;padding:20px;border-radius:15px;margin-bottom:15px;box-shadow:0 3px 12px #0001}
+h2{margin-top:0}
+input,select{width:100%;padding:13px;margin:7px 0 14px;border:1px solid #ccd9d0;border-radius:9px;font-size:15px}
+label{font-size:14px;font-weight:bold}
+button{border:0;padding:12px 16px;border-radius:9px;background:#087443;color:white;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.5}
+.tabs{display:flex;gap:10px;margin-bottom:15px}
+.tabs button{flex:1;background:#e4eee7;color:#17432c}
+.tabs button.active{background:#087443;color:white}
+.hidden{display:none}
+.message{font-size:14px;margin-top:12px;white-space:pre-wrap}
+.success{color:green}.error{color:#c62828}
+.stat{background:#eaf5ed;padding:15px;border-radius:10px;margin:10px 0}
+</style>
+</head>
+<body>
+<header>
+<h2>🍽️ Food Lover Plus</h2>
+দোকানদার ড্যাশবোর্ড
+</header>
+
+<main>
+<section id="authArea" class="card">
+<div class="tabs">
+<button id="loginTab" class="active">Login</button>
+<button id="signupTab">Sign Up</button>
+</div>
+
+<div id="loginForm">
+<h2>দোকানদার লগইন</h2>
+<label>ইমেইল</label>
+<input id="loginEmail" type="email" placeholder="ইমেইল">
+<label>পাসওয়ার্ড</label>
+<input id="loginPassword" type="password" placeholder="পাসওয়ার্ড">
+<button id="loginBtn">লগইন করুন</button>
+</div>
+
+<div id="signupForm" class="hidden">
+<h2>দোকানদার অ্যাকাউন্ট তৈরি</h2>
+<label>দোকানের নাম</label>
+<input id="shopName" placeholder="দোকানের নাম">
+<label>মালিকের নাম</label>
+<input id="ownerName" placeholder="মালিকের নাম">
+<label>মোবাইল নম্বর</label>
+<input id="phone" type="tel" placeholder="01XXXXXXXXX">
+<label>দোকানের ঠিকানা</label>
+<input id="address" placeholder="দোকানের ঠিকানা">
+<label>ইমেইল</label>
+<input id="signupEmail" type="email" placeholder="ইমেইল">
+<label>পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)</label>
+<input id="signupPassword" type="password" placeholder="পাসওয়ার্ড">
+<button id="signupBtn">Sign Up / আবেদন করুন</button>
+</div>
+<div id="authMessage" class="message"></div>
+</section>
+
+<section id="dashboard" class="hidden">
+<div class="card">
+<h2 id="welcome">দোকানদার Dashboard</h2>
+<div class="stat">বর্তমান ব্যালেন্স: <b id="balance">৳০</b></div>
+<div class="stat">মোট বিক্রি: <b id="sales">৳০</b></div>
+<div class="stat">মোট কমিশন: <b id="commission">৳০</b></div>
+<div class="stat">উত্তোলিত টাকা: <b id="withdrawn">৳০</b></div>
+</div>
+
+<div class="card">
+<h2>টাকা উত্তোলনের আবেদন</h2>
+<label>পরিমাণ (টাকা)</label>
+<input id="amount" type="number" min="1" placeholder="টাকার পরিমাণ">
+<label>পেমেন্ট মাধ্যম</label>
+<select id="method">
+<option value="bkash">বিকাশ</option>
+<option value="nagad">নগদ</option>
+<option value="bank">ব্যাংক</option>
+</select>
+<label>অ্যাকাউন্ট নম্বর</label>
+<input id="account" placeholder="অ্যাকাউন্ট নম্বর">
+<button id="withdrawBtn">উত্তোলনের আবেদন করুন</button>
+<div id="withdrawMessage" class="message"></div>
+</div>
+
+<div class="card">
+<h2>অ্যাকাউন্ট</h2>
+<p id="shopInfo"></p>
+<button id="logoutBtn">Logout</button>
+</div>
+</section>
+</main>
+
+<script type="module">
+import {initializeApp}
+from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
+
+import {
+ getAuth,createUserWithEmailAndPassword,
+ signInWithEmailAndPassword,onAuthStateChanged,signOut
+} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
+
+import {
+ getDatabase,ref,get,set,push
+} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-database.js";
+
+const firebaseConfig={
+ apiKey:"AIzaSyDYTgRvvXGgjQoQO9lwviomMxYcVIenFc4",
+ authDomain:"food-lover-plus-f9494.firebaseapp.com",
+ databaseURL:"https://food-lover-plus-f9494-default-rtdb.asia-southeast1.firebasedatabase.app",
+ projectId:"food-lover-plus-f9494",
+ storageBucket:"food-lover-plus-f9494.firebasestorage.app",
+ messagingSenderId:"911677849455",
+ appId:"1:911677849455:web:4b93f02916bfcdde7cb29a"
+};
+
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
+const db=getDatabase(app);
+const $=id=>document.getElementById(id);
+
+function message(id,text,type=""){
+ $(id).textContent=text;
+ $(id).className="message "+type;
+}
+
+$("loginTab").onclick=()=>{
+ $("loginTab").classList.add("active");
+ $("signupTab").classList.remove("active");
+ $("loginForm").classList.remove("hidden");
+ $("signupForm").classList.add("hidden");
+ message("authMessage","");
+};
+
+$("signupTab").onclick=()=>{
+ $("signupTab").classList.add("active");
+ $("loginTab").classList.remove("active");
+ $("signupForm").classList.remove("hidden");
+ $("loginForm").classList.add("hidden");
+ message("authMessage","");
+};
+
+$("signupBtn").onclick=async()=>{
+ const name=$("shopName").value.trim();
+ const owner=$("ownerName").value.trim();
+ const phone=$("phone").value.trim();
+ const address=$("address").value.trim();
+ const email=$("signupEmail").value.trim();
+ const password=$("signupPassword").value;
+
+ if(!name||!owner||!phone||!address||!email||!password){
+  message("authMessage","সব তথ্য পূরণ করুন।","error");return;
+ }
+ if(password.length<6){
+  message("authMessage","পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।","error");return;
+ }
+
+ $("signupBtn").disabled=true;
+ message("authMessage","অ্যাকাউন্ট তৈরি হচ্ছে...");
+
+ try{
+  const credential=await createUserWithEmailAndPassword(auth,email,password);
+  const uid=credential.user.uid;
+
+  await set(ref(db,"shopkeeperApplications/"+uid),{
+   uid,name,owner,phone,address,email,
+   status:"pending",
+   appliedAt:Date.now()
+  });
+
+  message("authMessage",
+   "আবেদন সফল হয়েছে। Admin অনুমোদন দিলে আপনি লগইন করতে পারবেন।",
+   "success");
+ }catch(e){
+  message("authMessage","আবেদন ব্যর্থ: "+e.message,"error");
+ }finally{
+  $("signupBtn").disabled=false;
+ }
+};
+
+$("loginBtn").onclick=async()=>{
+ const email=$("loginEmail").value.trim();
+ const password=$("loginPassword").value;
+
+ if(!email||!password){
+  message("authMessage","ইমেইল ও পাসওয়ার্ড দিন।","error");return;
+ }
+
+ message("authMessage","লগইন হচ্ছে...");
+ try{
+  await signInWithEmailAndPassword(auth,email,password);
+ }catch(e){
+  message("authMessage","লগইন ব্যর্থ: "+e.message,"error");
+ }
+};
+
+onAuthStateChanged(auth,async user=>{
+ $("dashboard").classList.add("hidden");
+ $("authArea").classList.remove("hidden");
+ if(!user)return;
+
+ try{
+  const roleSnap=await get(ref(db,"roles/"+user.uid));
+  const appSnap=await get(ref(db,"shopkeeperApplications/"+user.uid));
+
+  if(roleSnap.val()!=="shopkeeper"){
+   const application=appSnap.val();
+   await signOut(auth);
+   if(application?.status==="pending"){
+    message("authMessage","আপনার আবেদন এখনো Admin অনুমোদন করেননি।","error");
+   }else if(application?.status==="rejected"){
+    message("authMessage","আপনার আবেদন বাতিল করা হয়েছে। Admin-এর সঙ্গে যোগাযোগ করুন।","error");
+   }else{
+    message("authMessage","আপনার Shopkeeper অনুমোদন পাওয়া যায়নি।","error");
+   }
+   return;
+  }
+
+  $("authArea").classList.add("hidden");
+  $("dashboard").classList.remove("hidden");
+  await loadDashboard(user.uid);
+ }catch(e){
+  await signOut(auth);
+  message("authMessage","ডেটা লোড হয়নি: "+e.message,"error");
+ }
+});
+
+async function loadDashboard(uid){
+ const [shopSnap,walletSnap]=await Promise.all([
+  get(ref(db,"shops/"+uid)),
+  get(ref(db,"merchantWallets/"+uid))
+ ]);
+ const shop=shopSnap.val()||{};
+ const wallet=walletSnap.val()||{};
+
+ $("welcome").textContent=shop.name||shop.shopName||"দোকানদার Dashboard";
+ $("shopInfo").textContent=
+  "মালিক: "+(shop.owner||"—")+" | ফোন: "+(shop.phone||"—");
+
+ $("balance").textContent="৳"+(wallet.availableBalance??wallet.balance??0);
+ $("sales").textContent="৳"+(wallet.totalSales||0);
+ $("commission").textContent="৳"+(wallet.totalCommission||0);
+ $("withdrawn").textContent="৳"+(wallet.totalWithdrawn||0);
+}
+
+$("withdrawBtn").onclick=async()=>{
+ const user=auth.currentUser;
+ if(!user)return;
+
+ const amount=Number($("amount").value);
+ const method=$("method").value;
+ const account=$("account").value.trim();
+
+ if(!amount||amount<=0||!account){
+  message("withdrawMessage","সঠিক পরিমাণ ও অ্যাকাউন্ট নম্বর দিন।","error");
+  return;
+ }
+
+ try{
+  const walletSnap=await get(ref(db,"merchantWallets/"+user.uid));
+  const wallet=walletSnap.val()||{};
+  const balance=Number(wallet.availableBalance??wallet.balance??0);
+
+  if(amount>balance){
+   message("withdrawMessage","আপনার ব্যালেন্স পর্যাপ্ত নয়।","error");
+   return;
+  }
+
+  const request=push(ref(db,"withdrawalRequests/"+user.uid));
+  await set(request,{
+   shopId:user.uid,amount,method,payoutAccount:account,
+   status:"pending",createdAt:Date.now()
+  });
+
+  message("withdrawMessage",
+   "আবেদন পাঠানো হয়েছে। Admin যাচাই করে পেমেন্ট করবেন।","success");
+  $("amount").value="";
+  $("account").value="";
+ }catch(e){
+  message("withdrawMessage","আবেদন ব্যর্থ: "+e.message,"error");
+ }
+};
+
+$("logoutBtn").onclick=()=>signOut(auth);
+</script>
+</body>
+</html>
