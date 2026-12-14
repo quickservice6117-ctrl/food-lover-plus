@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Food Lover Plus – Admin Dashboard</title>
+<style>
+:root{--bg:#f3f5f7;--card:#fff;--ink:#17212b;--muted:#667085;--brand:#126b3b;--line:#e4e7ec;--red:#b42318;--amber:#b54708;--blue:#175cd3}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans Bengali",sans-serif}
+header{background:#105c34;color:#fff;padding:17px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header h1{font-size:21px;margin:0}header p{font-size:13px;margin:4px 0 0;opacity:.9}
+main{max-width:1100px;margin:18px auto;padding:0 12px 40px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:12px 0;box-shadow:0 2px 8px #10182808}
+h2{font-size:18px;margin:0 0 12px}h3{font-size:15px;margin:0 0 8px}
+label{display:block;font-size:13px;margin:9px 0 5px}
+input,select{width:100%;padding:11px;border:1px solid #cfd5dc;border-radius:9px;font-size:15px;background:#fff;color:var(--ink)}
+button{border:0;border-radius:9px;padding:10px 13px;background:var(--brand);color:#fff;font-size:14px;font-weight:650;cursor:pointer;margin:5px 5px 0 0}
+button.secondary{background:#475467}button.danger{background:var(--red)}button.blue{background:var(--blue)}button:disabled{opacity:.5;cursor:not-allowed}
+.muted{color:var(--muted);font-size:13px}.hidden{display:none!important}
+#message{padding:11px;border-radius:9px;background:#eef4ff;margin:10px 0;font-size:14px;white-space:pre-wrap}
+.note{background:#fffaeb;border:1px solid #fedf89;border-radius:9px;padding:10px;font-size:13px;line-height:1.5}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+.stat{background:#f8fafc;border:1px solid var(--line);padding:13px;border-radius:11px}.stat b{display:block;font-size:24px;margin-top:4px}
+.tabs{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0}.tabs button{background:#e8edf2;color:#344054}.tabs button.active{background:var(--brand);color:#fff}
+.panel{display:none}.panel.active{display:block}
+.item{border:1px solid var(--line);border-radius:11px;padding:12px;margin:10px 0;overflow-wrap:anywhere}
+.item p{font-size:14px;line-height:1.55;margin:7px 0;white-space:pre-line}
+.pill{display:inline-block;padding:4px 9px;border-radius:99px;background:#e8f5ed;color:#126b3b;font-size:12px;font-weight:650}
+.pill.warn{background:#fff4e5;color:#93370d}.pill.gray{background:#f2f4f7;color:#475467}
+.actions{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.actions select{max-width:250px;flex:1}
+a{color:#175cd3}small{color:var(--muted)}
+@media(min-width:700px){.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.two .card{margin:0}}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>🍽️ Food Lover Plus</h1><p>Admin Dashboard</p></div>
+  <button id="logoutBtn" class="secondary hidden">Logout</button>
+</header>
+<main>
+<div id="message" role="status">Firebase-এর সঙ্গে সংযোগ করা হচ্ছে…</div>
+
+<section id="loginCard" class="card">
+  <h2>Admin Login</h2>
+  <div class="note">শুধু নির্ধারিত Admin UID দিয়ে লগইন করা যাবে। এই পেজে Admin Registration নেই।</div>
+  <label for="email">Admin Gmail</label><input id="email" type="email" autocomplete="username" placeholder="আপনার Admin Gmail">
+  <label for="password">Password</label><input id="password" type="password" autocomplete="current-password" placeholder="Password">
+  <button id="loginBtn">Login</button>
+</section>
+
+<section id="adminApp" class="hidden">
+  <div class="grid">
+    <div class="stat">মোট অর্ডার<b id="statOrders">0</b></div>
+    <div class="stat">Pending আবেদন<b id="statPending">0</b></div>
+    <div class="stat">অনুমোদিত Delivery Man<b id="statWorkers">0</b></div>
+    <div class="stat">লোকেশন পাওয়া গেছে<b id="statLocations">0</b></div>
+  </div>
+  <nav class="tabs" aria-label="Admin sections">
+    <button class="active" data-tab="ordersPanel">অর্ডার</button>
+    <button data-tab="applicationsPanel">Delivery আবেদন</button>
+    <button data-tab="workersPanel">Delivery Man</button>
+    <button data-tab="locationsPanel">লাইভ লোকেশন</button>
+  </nav>
+
+  <section id="ordersPanel" class="panel active card">
+    <h2>সব অর্ডার</h2><p class="muted">প্রতিটি অর্ডার নির্দিষ্ট Delivery Man-কে Assign করুন।</p>
+    <div id="ordersList">অর্ডার লোড হচ্ছে…</div>
+  </section>
+
+  <section id="applicationsPanel" class="panel card">
+    <h2>Delivery Man আবেদন</h2><p class="muted">Approve করলে ব্যবহারকারীর role delivery হবে।</p>
+    <div id="applicationsList">আবেদন লোড হচ্ছে…</div>
+  </section>
+
+  <section id="workersPanel" class="panel card">
+    <h2>অনুমোদিত Delivery Man</h2>
+    <div id="workersList">তথ্য লোড হচ্ছে…</div>
+  </section>
+
+  <section id="locationsPanel" class="panel card">
+    <h2>Delivery Man ও Customer Location</h2>
+    <p class="muted">এখানে Firebase-এ সর্বশেষ সংরক্ষিত GPS অবস্থান দেখানো হবে। পেজ খোলা থাকলে ডেটা স্বয়ংক্রিয়ভাবে আপডেট হবে।</p>
+    <div class="two">
+      <div class="card"><h3>Delivery Man Location</h3><div id="deliveryLocationsList">লোকেশন লোড হচ্ছে…</div></div>
+      <div class="card"><h3>Active Customer Location</h3><div id="customerLocationsList">লোকেশন লোড হচ্ছে…</div></div>
+    </div>
+  </section>
+</section>
+</main>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
+import { getDatabase, ref, get, set, update, onValue, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-database.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDYTgRvvXgGjQoQO9LwviMxYcVIenFc4",
+  authDomain: "food-lover-plus-f9494.firebaseapp.com",
+  databaseURL: "https://food-lover-plus-f9494-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "food-lover-plus-f9494",
+  storageBucket: "food-lover-plus-f9494.firebasestorage.app",
+  messagingSenderId: "911677849455",
+  appId: "1:911677849455:web:4b93f02916bfcdde7cb29a"
+};
+const ADMIN_UID = "zNqElBtv2VNaXLZvj0fJghZbsig1";
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getDatabase(app);
+const $ = id => document.getElementById(id);
+let listeners = [], cachedOrders = {}, cachedApplications = {}, cachedRoles = {}, cachedDeliveryLocations = {}, cachedCustomerLocations = {};
+
+function say(s){$("message").textContent=s;}
+function safe(v){return String(v ?? "—");}
+function make(tag, cls, txt){
+  const el=document.createElement(tag);
+  if(cls) el.className=cls;
+  if(txt!==undefined) el.textContent=txt;
+  return el;
+}
+function addText(parent,tag,txt,cls){const el=make(tag,cls,txt);parent.appendChild(el);return el;}
+function showAdmin(ok){
+  $("loginCard").classList.toggle("hidden",ok);
+  $("adminApp").classList.toggle("hidden",!ok);
+  $("logoutBtn").classList.toggle("hidden",!ok);
+}
+function stopListeners(){listeners.forEach(fn=>fn());listeners=[];}
+function watch(path, callback, errorText){
+  const unsub=onValue(ref(db,path),snap=>callback(snap.val()||{}),e=>say(errorText+": "+e.message));
+  listeners.push(unsub);
+}
+function mapsLink(lat,lng){
+  if(typeof lat!=="number" || typeof lng!=="number") return null;
+  return "https://www.google.com/maps?q="+encodeURIComponent(lat+","+lng);
+}
+function renderOrders(){
+  const root=$("ordersList");root.replaceChildren();
+  const entries=Object.entries(cachedOrders);
+  $("statOrders").textContent=entries.length;
+  if(!entries.length){root.textContent="এখনো কোনো অর্ডার নেই।";return;}
+  const workers=Object.entries(cachedRoles).filter(([uid,role])=>role==="delivery");
+  for(const [id,o] of entries){
+    if(!o || typeof o!=="object") continue;
+    const box=make("div","item");addText(box,"strong","Order: "+id);
+    addText(box,"p",`Customer: ${safe(o.customerName)} | Phone: ${safe(o.customerPhone)}\nঠিকানা: ${safe(o.customerAddress)}\nমোট: ${safe(o.total)} টাকা\nStatus: ${safe(o.status)}\nAssigned Delivery UID: ${safe(o.deliveryManUid)}`);
+    const row=make("div","actions");
+    const select=make("select");select.setAttribute("aria-label","Delivery Man নির্বাচন");
+    const blank=make("option");blank.value="";blank.textContent="Delivery Man নির্বাচন করুন";select.appendChild(blank);
+    for(const [uid] of workers){
+      const opt=make("option");opt.value=uid;
+      const appInfo=cachedApplications[uid]||{};
+      opt.textContent=(appInfo.name||uid)+" — "+uid.slice(0,7);
+      if(o.deliveryManUid===uid) opt.selected=true;
+      select.appendChild(opt);
+    }
+    const assign=make("button","blue","Assign / পরিবর্তন");
+    assign.addEventListener("click",async()=>{
+      if(!select.value){say("একজন অনুমোদিত Delivery Man নির্বাচন করুন।");return;}
+      try{await update(ref(db,"orders/"+id),{deliveryManUid:select.value,assignedAt:Date.now()});say("অর্ডার Delivery Man-কে Assign করা হয়েছে।");}
+      catch(e){say("Assign করা যায়নি: "+e.message);}
+    });
+    row.append(select,assign);box.appendChild(row);
+    const statusRow=make("div","actions");
+    const status=make("select");
+    ["নতুন অর্ডার","Confirmed","Preparing","On the way","Delivered","Cancelled"].forEach(v=>{const op=make("option");op.value=v;op.textContent=v;if(o.status===v)op.selected=true;status.appendChild(op);});
+    const save=make("button","secondary","Status সংরক্ষণ");
+    save.addEventListener("click",async()=>{
+      try{await update(ref(db,"orders/"+id),{status:status.value,adminUpdatedAt:Date.now()});say("অর্ডারের Status আপডেট হয়েছে।");}
+      catch(e){say("Status আপডেট হয়নি: "+e.message);}
+    });
+    statusRow.append(status,save);box.appendChild(statusRow);
+    root.appendChild(box);
+  }
+}
+function renderApplications(){
+  const root=$("applicationsList");root.replaceChildren();
+  const entries=Object.entries(cachedApplications);
+  const pending=entries.filter(([uid,a])=>a && a.status!=="approved" && cachedRoles[uid]!=="delivery");
+  $("statPending").textContent=pending.length;
+  if(!entries.length){root.textContent="এখনো কোনো আবেদন নেই।";return;}
+  for(const [uid,a] of entries){
+    if(!a || typeof a!=="object")continue;
+    const box=make("div","item");addText(box,"strong",a.name||"নাম দেওয়া হয়নি");
+    addText(box,"p",`ফোন: ${safe(a.phone)}\nGmail: ${safe(a.email)}\nUID: ${uid}\nআবেদনের তারিখ: ${a.appliedAt ? new Date(a.appliedAt).toLocaleString() : "—"}\nঅবস্থা: ${safe(a.status)}`);
+    const row=make("div","actions");
+    const approve=make("button", "","Approve");
+    approve.disabled=cachedRoles[uid]==="delivery";
+    approve.addEventListener("click",async()=>{
+      try{
+        await set(ref(db,"roles/"+uid),"delivery");
+        await update(ref(db,"deliveryApplications/"+uid),{status:"approved",approvedAt:Date.now(),approvedBy:auth.currentUser.uid});
+        say("Delivery Man অনুমোদিত হয়েছে।");
+      }catch(e){say("Approve করা যায়নি: "+e.message);}
+    });
+    const reject=make("button","danger","Reject");
+    reject.addEventListener("click",async()=>{
+      if(!confirm("এই আবেদন Reject করবেন?"))return;
+      try{await update(ref(db,"deliveryApplications/"+uid),{status:"rejected",rejectedAt:Date.now(),rejectedBy:auth.currentUser.uid});say("আবেদন Reject করা হয়েছে।");}
+      catch(e){say("Reject করা যায়নি: "+e.message);}
+    });
+    row.append(approve,reject);box.appendChild(row);root.appendChild(box);
+  }
+}
+function renderWorkers(){
+  const root=$("workersList");root.replaceChildren();
+  const workers=Object.entries(cachedRoles).filter(([uid,role])=>role==="delivery");
+  $("statWorkers").textContent=workers.length;
+  if(!workers.length){root.textContent="এখনো কোনো Delivery Man অনুমোদিত হয়নি।";return;}
+  for(const [uid] of workers){
+    const a=cachedApplications[uid]||{};
+    const box=make("div","item");addText(box,"strong",a.name||"Delivery Man");
+    addText(box,"p",`ফোন: ${safe(a.phone)}\nGmail: ${safe(a.email)}\nUID: ${uid}\nআবেদন: ${safe(a.status)}`);
+    const revoke=make("button","danger","অনুমোদন বাতিল");
+    revoke.addEventListener("click",async()=>{
+      if(!confirm("এই Delivery Man-এর অনুমোদন বাতিল করবেন?"))return;
+      try{
+        await set(ref(db,"roles/"+uid),null);
+        await update(ref(db,"deliveryApplications/"+uid),{status:"revoked",revokedAt:Date.now()});
+        say("Delivery Man-এর অনুমোদন বাতিল হয়েছে।");
+      }catch(e){say("অনুমোদন বাতিল হয়নি: "+e.message);}
+    });
+    box.appendChild(revoke);root.appendChild(box);
+  }
+}
+function renderLocations(){
+  const droot=$("deliveryLocationsList"),croot=$("customerLocationsList");
+  droot.replaceChildren();croot.replaceChildren();
+  const deliveries=Object.entries(cachedDeliveryLocations);
+  const customers=Object.entries(cachedCustomerLocations);
+  $("statLocations").textContent=deliveries.length;
+  if(!deliveries.length)droot.textContent="কোনো Delivery Man GPS পাওয়া যায়নি।";
+  for(const [uid,loc] of deliveries){
+    if(!loc)continue;
+    const a=cachedApplications[uid]||{};
+    const box=make("div","item");addText(box,"strong",a.name||("Delivery "+uid.slice(0,8)));
+    addText(box,"p",`ফোন: ${safe(a.phone)}\nLatitude: ${safe(loc.lat)}\nLongitude: ${safe(loc.lng)}\nAccuracy: ${loc.accuracy==null?"—":Math.round(loc.accuracy)+" মিটার"}\nআপডেট: ${loc.updatedAt?new Date(loc.updatedAt).toLocaleString():"—"}`);
+    const url=mapsLink(loc.lat,loc.lng);if(url){const link=make("a");link.href=url;link.target="_blank";link.rel="noopener";link.textContent="মানচিত্রে দেখুন";box.appendChild(link);}
+    droot.appendChild(box);
+  }
+  if(!customers.length)croot.textContent="কোনো Active Customer Location পাওয়া যায়নি।";
+  for(const [uid,loc] of customers){
+    if(!loc)continue;
+    const box=make("div","item");addText(box,"strong","Customer UID: "+uid);
+    addText(box,"p",`Latitude: ${safe(loc.lat)}\nLongitude: ${safe(loc.lng)}\nআপডেট: ${loc.updatedAt?new Date(loc.updatedAt).toLocaleString():"—"}`);
+    const url=mapsLink(loc.lat,loc.lng);if(url){const link=make("a");link.href=url;link.target="_blank";link.rel="noopener";link.textContent="মানচিত্রে দেখুন";box.appendChild(link);}
+    croot.appendChild(box);
+  }
+}
+function renderAll(){renderOrders();renderApplications();renderWorkers();renderLocations();}
+function startAdminListeners(){
+  stopListeners();
+  watch("orders",v=>{cachedOrders=v;renderAll();},"অর্ডার পড়া যায়নি");
+  watch("deliveryApplications",v=>{cachedApplications=v;renderAll();},"আবেদন পড়া যায়নি");
+  watch("roles",v=>{cachedRoles=v;renderAll();},"Roles পড়া যায়নি");
+  watch("deliveryLocations",v=>{cachedDeliveryLocations=v;renderAll();},"Delivery location পড়া যায়নি");
+  watch("activeCustomerLocations",v=>{cachedCustomerLocations=v;renderAll();},"Customer location পড়া যায়নি");
+}
+$("loginBtn").addEventListener("click",async()=>{
+  const email=$("email").value.trim(),password=$("password").value;
+  if(!email||!password){say("Admin Gmail ও Password দিন।");return;}
+  try{await signInWithEmailAndPassword(auth,email,password);}
+  catch(e){say("Login হয়নি: "+e.message);}
+});
+$("logoutBtn").addEventListener("click",async()=>{stopListeners();await signOut(auth);});
+document.querySelectorAll("[data-tab]").forEach(btn=>btn.addEventListener("click",()=>{
+  document.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("active",b===btn));
+  document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("active",p.id===btn.dataset.tab));
+}));
+onAuthStateChanged(auth,async user=>{
+  stopListeners();
+  if(!user){showAdmin(false);say("Admin Gmail দিয়ে Login করুন।");return;}
+  if(user.uid!==ADMIN_UID){await signOut(auth);showAdmin(false);say("এই অ্যাকাউন্টের Admin অনুমতি নেই।");return;}
+  showAdmin(true);say("Admin Login সফল। ডেটা লোড হচ্ছে…");startAdminListeners();
+});
+</script>
+</body>
+</html>
