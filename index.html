@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f15a24">
+  <meta name="description" content="Food Lover Plus — আপনার পছন্দের খাবার অর্ডার করুন।">
+  <title>Food Lover Plus | খাবার অর্ডার করুন</title>
+  <style>
+    :root{--orange:#f15a24;--ink:#25231f;--muted:#77716b;--cream:#fffaf5;--line:#eee5dc}
+    *{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans Bengali",sans-serif}
+    button,input,textarea{font:inherit}button{cursor:pointer}.top{height:70px;background:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 max(5%,18px);position:sticky;top:0;z-index:5;box-shadow:0 3px 20px #33200b0c}
+    .brand{font-weight:900;font-size:21px;color:var(--ink);text-decoration:none}.brand span{color:var(--orange)}.top-actions{display:flex;gap:9px;align-items:center}
+    .icon-nav{display:flex;gap:8px;align-items:center}.icon-btn{width:46px;height:46px;border:1px solid var(--line);background:#fff;border-radius:13px;font-size:21px;display:grid;place-items:center}.icon-btn.active{background:#fff0e8;border-color:#ffd8c6}.icon-btn sup{font-size:10px;color:var(--orange);font-weight:800}.page-title{max-width:1160px;margin:25px auto 18px;padding:0 5%}.page-title h1{font-size:27px;margin:5px 0}.page{min-height:65vh}.btn{border:0;border-radius:11px;padding:11px 16px;font-weight:750}.primary{background:var(--orange);color:white}.soft{background:#fff0e8;color:#d84b1d}.outline{background:white;border:1px solid var(--line);color:var(--ink)}
+    .hero{max-width:1160px;margin:34px auto 58px;padding:35px 5%;display:grid;grid-template-columns:1.05fr .95fr;align-items:center;gap:35px}
+    .eyebrow{color:var(--orange);font-size:12px;letter-spacing:1.8px;font-weight:850}.hero h1{font-size:clamp(35px,5.3vw,62px);line-height:1.12;margin:13px 0}.hero h1 em{color:var(--orange);font-style:normal}.hero p{color:var(--muted);line-height:1.8;max-width:490px}
+    .hero img{width:100%;height:350px;object-fit:cover;border-radius:25px}.hero-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}.section{max-width:1160px;margin:0 auto;padding:0 5% 55px}.heading{display:flex;align-items:end;justify-content:space-between;gap:15px}.heading h2{font-size:29px;margin:7px 0 18px}
+    .filters{display:flex;gap:9px;flex-wrap:wrap;margin:5px 0 23px}.filter{border:1px solid var(--line);background:#fff;border-radius:30px;padding:9px 17px}.filter.active{background:var(--orange);color:white;border-color:var(--orange)}
+    .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:19px}.card{background:white;border-radius:17px;overflow:hidden;box-shadow:0 7px 25px #38230e0b}.card img{width:100%;height:190px;object-fit:cover;display:block}.cardbody{padding:15px}.tag{font-size:11px;color:var(--orange);font-weight:800;text-transform:uppercase}.card h3{font-size:17px;margin:7px 0 16px}.cardfoot{display:flex;justify-content:space-between;align-items:center;gap:8px}.price{font-weight:850;color:#d94d20;font-size:19px}
+    .restaurant-card{cursor:pointer;transition:transform .15s}.restaurant-card:hover{transform:translateY(-3px)}.restaurant-card .card img{height:185px}.restaurant-meta{font-size:13px;color:var(--muted);margin:-8px 0 14px}.back-row{display:flex;align-items:center;gap:10px;margin-bottom:18px}
+    .cart-panel{max-width:1160px;margin:0 auto 50px;padding:0 5%}.cartbox{background:white;border:1px solid var(--line);border-radius:17px;padding:20px}.cartrow,.totalrow{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}.totalrow{font-size:19px;font-weight:850;border:0}
+    .authbox{max-width:1160px;margin:0 auto 55px;padding:0 5%}.authinner{max-width:1160px;margin:0 auto 55px;padding:20px;background:#fff;border:1px solid var(--line);border-radius:17px}.authform{display:flex;gap:9px;flex-wrap:wrap}.authform input{flex:1;min-width:170px;border:1px solid var(--line);border-radius:10px;padding:12px}.profileform{display:grid;grid-template-columns:1fr 1fr;gap:12px}.profileform label{display:block;font-size:14px;font-weight:700}.profileform input,.profileform textarea{width:100%;margin-top:6px;border:1px solid var(--line);border-radius:10px;padding:12px;background:#fff}.profileform textarea{min-height:85px;resize:vertical}.profilewide{grid-column:1/-1}.locationrow{display:flex;gap:8px;align-items:end}.locationrow label{flex:1}.status{font-size:13px;color:var(--muted);margin-top:10px;line-height:1.6}.footer{text-align:center;background:#28231f;color:#fff;padding:28px 15px}.footer p{color:#d1c8c0}.hidden{display:none!important}
+    @media(max-width:720px){.hero{grid-template-columns:1fr;margin:15px auto 35px;gap:22px}.hero img{height:235px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.card img{height:130px}.cardbody{padding:11px}.card h3{font-size:14px;min-height:36px}.heading{display:block}.heading h2{font-size:25px}}
+    @media(max-width:520px){.profileform{grid-template-columns:1fr}.profilewide{grid-column:auto}.locationrow{align-items:stretch;flex-direction:column}.hero-actions .btn{flex:1;text-align:center}}
+    @media(max-width:390px){.grid{grid-template-columns:1fr}.card img{height:190px}.brand{font-size:18px}.top{padding:0 12px}}
+  </style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#" id="brandHome">🍔 Food Lover <span>Plus</span></a>
+  <nav class="icon-nav" aria-label="প্রধান মেনু">
+    <button class="icon-btn active" id="homeJump" type="button" aria-label="Home" title="Home">🏠</button>
+    <button class="icon-btn" id="cartJump" type="button" aria-label="Cart" title="Cart">🛒<sup id="cartCount">0</sup></button>
+    <button class="icon-btn" id="profileJump" type="button" aria-label="Profile" title="Profile">👤</button>
+  </nav>
+</header>
+
+<main>
+  <div class="page" id="homePage">
+    <section class="hero">
+      <div>
+        <div class="eyebrow">FRESH • TASTY • DELIVERED</div>
+        <h1>আপনার পছন্দের খাবার,<br><em>এখন হাতের নাগালে!</em></h1>
+        <p>Food Lover Plus থেকে বেছে নিন মজাদার খাবার। পছন্দের খাবার কার্টে যোগ করুন এবং অর্ডার দিন সহজেই।</p>
+        <div class="hero-actions">
+          <button class="btn primary" id="foodBrowse" type="button">খাবার দেখুন →</button>
+          <button class="btn outline" id="restaurantBrowse" type="button">🏪 জনপ্রিয় রেস্টুরেন্ট</button>
+        </div>
+      </div>
+      <img src="https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=1000" alt="সুস্বাদু পিৎজা">
+    </section>
+
+    <section class="section" id="menu">
+      <div class="heading"><div><div class="eyebrow">OUR MENU</div><h2>জনপ্রিয় খাবার 🍽️</h2></div><span style="color:var(--muted)">Fresh food, happy mood</span></div>
+      <div class="filters" id="filters"></div>
+      <div class="grid" id="foodGrid"></div>
+    </section>
+  </div>
+
+  <section class="page hidden" id="restaurantsPage">
+    <div class="page-title">
+      <div class="eyebrow">POPULAR RESTAURANTS</div>
+      <h1>জনপ্রিয় রেস্টুরেন্ট 🏪</h1>
+      <p style="color:var(--muted)">আপনার পছন্দের রেস্টুরেন্ট বেছে নিয়ে তাদের মেনু থেকে খাবার অর্ডার করুন।</p>
+    </div>
+    <section class="section">
+      <div class="grid" id="restaurantGrid"></div>
+      <p class="status" id="restaurantStatus">রেস্টুরেন্টের তালিকা দেখানো হচ্ছে।</p>
+    </section>
+  </section>
+
+  <section class="page hidden" id="restaurantMenuPage">
+    <div class="page-title">
+      <div class="back-row"><button class="btn soft" id="backRestaurants" type="button">← রেস্টুরেন্ট তালিকা</button></div>
+      <div class="eyebrow">RESTAURANT MENU</div>
+      <h1 id="selectedRestaurantName">রেস্টুরেন্টের মেনু</h1>
+      <p id="selectedRestaurantDescription" style="color:var(--muted)"></p>
+    </div>
+    <section class="section">
+      <div class="grid" id="restaurantMenuGrid"></div>
+      <p class="status" id="restaurantMenuStatus"></p>
+    </section>
+  </section>
+
+  <section class="page hidden" id="cart">
+    <div class="page-title"><div class="eyebrow">YOUR SELECTION</div><h1>আপনার কার্ট 🛒</h1></div>
+    <div class="cart-panel"><div class="cartbox" id="cartBox"><p style="color:var(--muted)">আপনার কার্ট খালি। মেনু থেকে খাবার যোগ করুন।</p></div></div>
+  </section>
+
+  <section class="page hidden" id="account">
+    <div class="page-title"><div class="eyebrow">YOUR PROFILE</div><h1>আমার প্রোফাইল 👤</h1></div>
+    <div class="authinner">
+      <p>অর্ডার করার জন্য আপনার নাম, ফোন নম্বর ও ডেলিভারি ঠিকানা দিন। একবার সংরক্ষণ করলে এই ডিভাইসে তথ্য মনে থাকবে।</p>
+      <form class="profileform" id="profileForm">
+        <label>আপনার নাম *<input id="customerName" type="text" placeholder="সম্পূর্ণ নাম" autocomplete="name" required maxlength="80"></label>
+        <label>ফোন নম্বর *<input id="customerPhone" type="tel" placeholder="01XXXXXXXXX" autocomplete="tel" required maxlength="20"></label>
+        <div class="locationrow profilewide">
+          <label>Current Location<input id="customerLocation" type="text" placeholder="লোকেশন সেট করুন অথবা লিখুন" maxlength="200"></label>
+          <button class="btn soft" type="button" id="getLocation">📍 GPS নিন</button>
+        </div>
+        <label class="profilewide">সম্পূর্ণ ঠিকানা *<textarea id="customerAddress" placeholder="বাড়ি/রোড, এলাকা, থানা, জেলা" autocomplete="street-address" required maxlength="500"></textarea></label>
+        <div class="profilewide"><button class="btn primary" type="button" id="saveProfile">প্রোফাইল সংরক্ষণ করুন</button></div>
+      </form>
+      <div class="status" id="message">আপনার তথ্য এই ফোনের ব্রাউজারে সংরক্ষিত থাকবে। অর্ডার Firebase-এ পাঠাতে নেটওয়ার্ক সংযোগ প্রয়োজন।</div>
+    </div>
+  </section>
+</main>
+<footer class="footer"><b>🍔 Food Lover Plus</b><p>Fresh Food • Fast Delivery • Best Taste</p><small>© <span id="year"></span> Food Lover Plus</small></footer>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+  import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+  import { getFirestore, collection, addDoc, serverTimestamp, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyBzwNFJIS7APTJcsKxfrEIR5zHeJrUDGR8",
+    authDomain: "food-lover-plus.firebaseapp.com",
+    projectId: "food-lover-plus",
+    storageBucket: "food-lover-plus.firebasestorage.app",
+    messagingSenderId: "874000236314",
+    appId: "1:874000236314:web:ef7cf4696439b7d8eef6a3"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+  let currentUser = null;
+  let authReady = false;
+  let signingIn = false;
+  let authResolve;
+  const authReadyPromise = new Promise(resolve => { authResolve = resolve; });
+
+  // Wait for Firebase to restore an existing anonymous session, or create one.
+  onAuthStateChanged(auth, async user => {
+    if (user) {
+      currentUser = user;
+      if (!authReady) {
+        authReady = true;
+        await loadSavedProfile();
+        authResolve(user);
+      }
+      return;
+    }
+    if (!signingIn && !authReady) {
+      signingIn = true;
+      showMessage("Firebase সংযোগ তৈরি হচ্ছে... অনুগ্রহ করে অপেক্ষা করুন।");
+      try {
+        await signInAnonymously(auth);
+        // onAuthStateChanged will receive the signed-in user.
+      } catch (err) {
+        signingIn = false;
+        showMessage("সিস্টেম চালু হয়নি: " + friendlyError(err.code));
+        authResolve(null);
+      }
+    }
+  });
+
+  const foods = [
+    {id:1,name:"চিকেন বার্গার",category:"Burger",price:220,image:"https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=800"},
+    {id:2,name:"চিজ পিৎজা",category:"Pizza",price:450,image:"https://images.unsplash.com/photo-1513104890138-7c749659a591?w=800"},
+    {id:3,name:"ফ্রেঞ্চ ফ্রাই",category:"Snacks",price:120,image:"https://images.unsplash.com/photo-1573080496219-bb080dd4f877?w=800"},
+    {id:4,name:"চিকেন স্যান্ডউইচ",category:"Snacks",price:180,image:"https://images.unsplash.com/photo-1528735602780-2552fd46c7af?w=800"},
+    {id:5,name:"ক্রিমি পাস্তা",category:"Pasta",price:280,image:"https://images.unsplash.com/photo-1473093295043-cdd812d0e601?w=800"},
+    {id:6,name:"ডাবল বার্গার",category:"Burger",price:290,image:"https://images.unsplash.com/photo-1550547660-d9450f859349?w=800"}
+  ];
+
+  // ডেমো রেস্টুরেন্ট ও তাদের মেনু। পরে Admin Dashboard থেকে এগুলো Firebase-এ যোগ করার ব্যবস্থা করা যাবে।
+  const restaurants = [
+    {id:"spice-kitchen",name:"Spice Kitchen",category:"বাংলাদেশি ও চাইনিজ",rating:"⭐ 4.8",delivery:"৩০–৪০ মিনিট",image:"https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=900",description:"সুস্বাদু দেশি ও চাইনিজ খাবারের আয়োজন।",menu:[
+      {id:"sk-1",name:"চিকেন বিরিয়ানি",price:220,category:"Main Course",image:"https://images.unsplash.com/photo-1563379091339-03246963d96c?w=800"},
+      {id:"sk-2",name:"চিকেন ফ্রাই",price:180,category:"Starter",image:"https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?w=800"},
+      {id:"sk-3",name:"ভেজিটেবল নুডলস",price:160,category:"Chinese",image:"https://images.unsplash.com/photo-1585032226651-759b368d7246?w=800"}
+    ]},
+    {id:"pizza-house",name:"Pizza House",category:"Pizza ও Fast Food",rating:"⭐ 4.7",delivery:"২৫–৩৫ মিনিট",image:"https://images.unsplash.com/photo-1513104890138-7c749659a591?w=900",description:"তাজা উপকরণে তৈরি পিৎজা ও ফাস্ট ফুড।",menu:[
+      {id:"ph-1",name:"চিজ পিৎজা",price:450,category:"Pizza",image:"https://images.unsplash.com/photo-1513104890138-7c749659a591?w=800"},
+      {id:"ph-2",name:"BBQ চিকেন পিৎজা",price:520,category:"Pizza",image:"https://images.unsplash.com/photo-1571407970349-bc81e7e96d47?w=800"},
+      {id:"ph-3",name:"গার্লিক ব্রেড",price:150,category:"Sides",image:"https://images.unsplash.com/photo-1619531040576-f9416740661b?w=800"}
+    ]},
+    {id:"burger-point",name:"Burger Point",category:"Burger ও Snacks",rating:"⭐ 4.6",delivery:"২০–৩০ মিনিট",image:"https://images.unsplash.com/photo-1550547660-d9450f859349?w=900",description:"বার্গার, স্যান্ডউইচ ও মজাদার স্ন্যাকস।",menu:[
+      {id:"bp-1",name:"ক্লাসিক চিকেন বার্গার",price:220,category:"Burger",image:"https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=800"},
+      {id:"bp-2",name:"ডাবল চিজ বার্গার",price:320,category:"Burger",image:"https://images.unsplash.com/photo-1550547660-d9450f859349?w=800"},
+      {id:"bp-3",name:"ফ্রেঞ্চ ফ্রাই",price:120,category:"Snacks",image:"https://images.unsplash.com/photo-1573080496219-bb080dd4f877?w=800"}
+    ]}
+  ];
+
+  let cart = [], activeCategory = "All", selectedRestaurant = null;
+  const $ = id => document.getElementById(id);
+  $("year").textContent = new Date().getFullYear();
+
+  function renderFilters(){
+    $("filters").innerHTML = ["All","Burger","Pizza","Snacks","Pasta"].map(c =>
+      `<button class="filter ${activeCategory===c?"active":""}" data-category="${c}">${c==="All"?"সব খাবার":c}</button>`
+    ).join("");
+  }
+  function renderFoods(){
+    const list = activeCategory==="All" ? foods : foods.filter(f=>f.category===activeCategory);
+    $("foodGrid").innerHTML = list.map(f => `<article class="card">
+      <img src="${f.image}" alt="${f.name}" loading="lazy">
+      <div class="cardbody"><span class="tag">${f.category}</span><h3>${f.name}</h3>
+      <div class="cardfoot"><span class="price">৳${f.price}</span><button class="btn primary add" data-id="${f.id}">+ যোগ করুন</button></div></div>
+    </article>`).join("");
+  }
+  function renderRestaurants(){
+    $("restaurantGrid").innerHTML = restaurants.map(r=>`<article class="card restaurant-card" data-restaurant="${r.id}" tabindex="0" role="button" aria-label="${r.name} এর মেনু দেখুন">
+      <img src="${r.image}" alt="${r.name}" loading="lazy">
+      <div class="cardbody"><span class="tag">${r.category}</span><h3>${r.name}</h3>
+      <div class="restaurant-meta">${r.rating} · ${r.delivery}</div>
+      <div class="cardfoot"><span style="font-size:13px;color:var(--muted)">মেনু দেখুন</span><button class="btn primary" type="button" data-open-restaurant="${r.id}">মেনু →</button></div></div>
+    </article>`).join("");
+  }
+  function openRestaurant(id){
+    selectedRestaurant=restaurants.find(r=>r.id===id);
+    if(!selectedRestaurant)return;
+    $("selectedRestaurantName").textContent=selectedRestaurant.name;
+    $("selectedRestaurantDescription").textContent=selectedRestaurant.description+" · "+selectedRestaurant.rating+" · "+selectedRestaurant.delivery;
+    $("restaurantMenuGrid").innerHTML=selectedRestaurant.menu.map(f=>`<article class="card">
+      <img src="${f.image}" alt="${f.name}" loading="lazy">
+      <div class="cardbody"><span class="tag">${f.category}</span><h3>${f.name}</h3>
+      <div class="cardfoot"><span class="price">৳${f.price}</span><button class="btn primary" type="button" data-menu-item="${f.id}">+ যোগ করুন</button></div></div>
+    </article>`).join("");
+    $("restaurantMenuStatus").textContent="এই রেস্টুরেন্টের খাবার কার্টে যোগ করে অর্ডার করতে পারবেন।";
+    showPage("restaurantMenu");
+  }
+  function addToCart(item,restaurantName="Food Lover Plus"){
+    const key=restaurantName+"::"+item.id;
+    const found=cart.find(x=>x.key===key);
+    if(found)found.qty++;
+    else cart.push({...item,key,restaurantName,qty:1});
+    renderCart();
+  }
+  function renderCart(){
+    $("cartCount").textContent=cart.reduce((n,x)=>n+x.qty,0);
+    if(!cart.length){$("cartBox").innerHTML='<p style="color:var(--muted)">আপনার কার্ট খালি। মেনু থেকে খাবার যোগ করুন।</p>';return;}
+    const total=cart.reduce((s,x)=>s+x.price*x.qty,0);
+    $("cartBox").innerHTML=cart.map(x=>`<div class="cartrow"><span>${x.name} × ${x.qty}<small style="display:block;color:var(--muted)">${x.restaurantName}</small></span><b>৳${x.price*x.qty}</b></div>`).join("")+
+      `<div class="totalrow"><span>সর্বমোট</span><span>৳${total}</span></div><button class="btn primary" id="placeOrder">অর্ডার নিশ্চিত করুন</button>`;
+    $("placeOrder").addEventListener("click",placeOrder);
+  }
+
+  $("filters").addEventListener("click",e=>{const b=e.target.closest("[data-category]");if(b){activeCategory=b.dataset.category;renderFilters();renderFoods();}});
+  $("foodGrid").addEventListener("click",e=>{const b=e.target.closest("[data-id]");if(b){const f=foods.find(x=>x.id===Number(b.dataset.id));addToCart(f);}});
+  $("restaurantGrid").addEventListener("click",e=>{const card=e.target.closest("[data-restaurant]");const btn=e.target.closest("[data-open-restaurant]");const id=btn?.dataset.openRestaurant||card?.dataset.restaurant;if(id)openRestaurant(id);});
+  $("restaurantGrid").addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.matches("[data-restaurant]")){e.preventDefault();openRestaurant(e.target.dataset.restaurant);}});
+  $("restaurantMenuGrid").addEventListener("click",e=>{const b=e.target.closest("[data-menu-item]");if(b&&selectedRestaurant){const f=selectedRestaurant.menu.find(x=>x.id===b.dataset.menuItem);if(f)addToCart({...f,id:f.id},selectedRestaurant.name);}});
+  renderFilters();renderFoods();renderRestaurants();renderCart();
+
+  function showPage(which,options={push:true,scroll:true}){
+    const allowed=["home","restaurants","restaurantMenu","cart","profile"];
+    if(!allowed.includes(which))which="home";
+    const pages={home:"homePage",restaurants:"restaurantsPage",restaurantMenu:"restaurantMenuPage",cart:"cart",profile:"account"};
+    Object.entries(pages).forEach(([key,id])=>$(id).classList.toggle("hidden",key!==which));
+    ["homeJump","cartJump","profileJump"].forEach((id,i)=>$(id).classList.toggle("active",["home","cart","profile"][i]===which));
+    const hashMap={home:"",restaurants:"#restaurants",restaurantMenu:"#restaurant-menu",cart:"#cart",profile:"#profile"};
+    const nextHash=hashMap[which];
+    if(options.push&&location.hash!==nextHash)history.pushState({flpPage:which},"",location.pathname+location.search+nextHash);
+    if(options.scroll!==false)window.scrollTo({top:0,behavior:"smooth"});
+  }
+  $("homeJump").addEventListener("click",()=>showPage("home"));
+  $("brandHome").addEventListener("click",e=>{e.preventDefault();showPage("home");});
+  $("cartJump").addEventListener("click",()=>showPage("cart"));
+  $("profileJump").addEventListener("click",()=>showPage("profile"));
+  $("foodBrowse").addEventListener("click",()=>{showPage("home");$("menu").scrollIntoView({behavior:"smooth"});});
+  $("restaurantBrowse").addEventListener("click",()=>showPage("restaurants"));
+  $("backRestaurants").addEventListener("click",()=>showPage("restaurants"));
+  window.addEventListener("popstate",()=>{
+    const h=location.hash;
+    const page=h==="#cart"?"cart":h==="#profile"?"profile":h==="#restaurants"?"restaurants":h==="#restaurant-menu"?"restaurantMenu":"home";
+    showPage(page,{push:false,scroll:true});
+  });
+  const hash=location.hash;
+  const initialPage=hash==="#cart"?"cart":hash==="#profile"?"profile":hash==="#restaurants"?"restaurants":hash==="#restaurant-menu"?"restaurantMenu":"home";
+  showPage(initialPage,{push:false,scroll:false});
+
+  const profileFields=["customerName","customerPhone","customerLocation","customerAddress"];
+  function readProfile(){return{name:$("customerName").value.trim(),phone:$("customerPhone").value.trim(),location:$("customerLocation").value.trim(),address:$("customerAddress").value.trim()};}
+  function fillProfile(profile){if(!profile)return;const keys={customerName:"name",customerPhone:"phone",customerLocation:"location",customerAddress:"address"};profileFields.forEach(id=>$(id).value=profile[keys[id]]||"");}
+  async function loadSavedProfile(){
+    if(!currentUser)return;
+    try{const snap=await getDoc(doc(db,"customers",currentUser.uid));if(snap.exists()){fillProfile(snap.data());showMessage("আপনার আগের সংরক্ষিত প্রোফাইল লোড হয়েছে। চাইলে তথ্য এডিট করে আবার সংরক্ষণ করুন।");}else{const local=JSON.parse(localStorage.getItem("flp_customer_profile")||"null");if(local)fillProfile(local);}}
+    catch(error){try{const local=JSON.parse(localStorage.getItem("flp_customer_profile")||"null");if(local)fillProfile(local);}catch(e){}showMessage("প্রোফাইল লোড করা যায়নি: "+friendlyError(error.code));}
+  }
+  async function saveProfile(){
+    const profile=readProfile();profile.phone=profile.phone.replace(/[\s-]/g,"");
+    if(!profile.name||!profile.phone||!profile.address){showMessage("নাম, ফোন নম্বর এবং সম্পূর্ণ ঠিকানা পূরণ করুন।");return;}
+    if(!/^01[3-9]\d{8}$/.test(profile.phone)){showMessage("সঠিক ১১ সংখ্যার বাংলাদেশি মোবাইল নম্বর লিখুন (01XXXXXXXXX)।");return;}
+    if(!currentUser){
+      showMessage("Firebase সংযোগের জন্য অপেক্ষা করছি...");
+      const user = await authReadyPromise;
+      if (!user) { showMessage("Firebase Login চালু হয়নি। Anonymous Authentication Enable আছে কি না পরীক্ষা করুন।"); return; }
+      currentUser = user;
+    }
+    try{await setDoc(doc(db,"customers",currentUser.uid),{...profile,updatedAt:serverTimestamp()},{merge:true});localStorage.setItem("flp_customer_profile",JSON.stringify(profile));showMessage("✓ আপনার প্রোফাইল Firebase-এ সংরক্ষিত হয়েছে।");}
+    catch(error){showMessage("প্রোফাইল সংরক্ষণ হয়নি: "+friendlyError(error.code));}
+  }
+  $("saveProfile").addEventListener("click",saveProfile);
+  $("getLocation").addEventListener("click",()=>{
+    if(!navigator.geolocation){showMessage("এই ব্রাউজারে GPS Location সুবিধা নেই। ঠিকানা হাতে লিখুন।");return;}
+    showMessage("আপনার লোকেশন নেওয়া হচ্ছে... ফোনে Location permission Allow করুন।");
+    navigator.geolocation.getCurrentPosition(pos=>{$("customerLocation").value=`${pos.coords.latitude.toFixed(6)}, ${pos.coords.longitude.toFixed(6)}`;showMessage("বর্তমান GPS লোকেশন নেওয়া হয়েছে। প্রয়োজনে বিস্তারিত ঠিকানা লিখুন।");},err=>showMessage(err.code===1?"লোকেশন অনুমতি দেওয়া হয়নি। Browser permission Allow করুন অথবা লোকেশন হাতে লিখুন।":"লোকেশন পাওয়া যায়নি। GPS চালু করে আবার চেষ্টা করুন।"),{enableHighAccuracy:true,timeout:12000,maximumAge:60000});
+  });
+  function showMessage(msg){$("message").textContent=msg;}
+  function friendlyError(code){
+    const map={
+      "auth/operation-not-allowed":"Firebase Console → Authentication → Sign-in method → Anonymous provider Enable করুন।",
+      "auth/network-request-failed":"ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।",
+      "auth/unauthorized-domain":"Firebase Authentication → Settings → Authorized domains-এ আপনার GitHub Pages domain যোগ করুন।",
+      "permission-denied":"Firestore Security Rules-এ customers/{uid} ডকুমেন্টে এই ব্যবহারকারীর write অনুমতি নেই।",
+      "firestore/permission-denied":"Firestore Security Rules-এ customers/{uid} ডকুমেন্টে এই ব্যবহারকারীর write অনুমতি নেই।"
+    };
+    return map[code]||code||"আবার চেষ্টা করুন।";
+  }
+  function getFreshOrderGPS(){
+    return new Promise((resolve,reject)=>{
+      if(!navigator.geolocation){reject(new Error("এই ব্রাউজারে GPS সুবিধা নেই।"));return;}
+      navigator.geolocation.getCurrentPosition(pos=>{if(Date.now()-pos.timestamp>60000){reject(new Error("নতুন GPS লোকেশন পাওয়া যায়নি। আবার চেষ্টা করুন।"));return;}resolve(`${pos.coords.latitude.toFixed(6)}, ${pos.coords.longitude.toFixed(6)}`);},
+      err=>reject(new Error(err.code===1?"GPS permission Allow করুন, তারপর আবার অর্ডার দিন।":"বর্তমান GPS পাওয়া যায়নি। ফোনের Location চালু করে আবার চেষ্টা করুন।")),
+      {enableHighAccuracy:true,timeout:20000,maximumAge:0});
+    });
+  }
+  async function placeOrder(){
+    const profile=readProfile();profile.phone=profile.phone.replace(/[\s-]/g,"");
+    if(!profile.name||!profile.phone||!profile.address){showMessage("অর্ডারের আগে Profile-এ নাম, ফোন নম্বর ও সম্পূর্ণ ঠিকানা পূরণ করুন।");showPage("profile");return;}
+    if(!/^01[3-9]\d{8}$/.test(profile.phone)){showMessage("সঠিক ১১ সংখ্যার বাংলাদেশি মোবাইল নম্বর লিখুন (01XXXXXXXXX)।");showPage("profile");return;}
+    if(!currentUser){showMessage("সিস্টেম প্রস্তুত হচ্ছে। কয়েক সেকেন্ড পর আবার চেষ্টা করুন।");return;}
+    if(!cart.length){showMessage("আপনার কার্টে কোনো পণ্য নেই।");return;}
+    const total=cart.reduce((s,x)=>s+x.price*x.qty,0);
+    showMessage("অর্ডারের জন্য নতুন GPS লোকেশন নেওয়া হচ্ছে। Location permission Allow করুন...");
+    try{
+      profile.location=await getFreshOrderGPS();$("customerLocation").value=profile.location;
+      await setDoc(doc(db,"customers",currentUser.uid),{...profile,updatedAt:serverTimestamp()},{merge:true});
+      await addDoc(collection(db,"orders"),{
+        userId:currentUser.uid,customer:profile,
+        items:cart.map(({id,name,price,qty,restaurantName})=>({id,name,price,qty,restaurantName})),
+        total,status:"pending",createdAt:serverTimestamp()
+      });
+      localStorage.setItem("flp_customer_profile",JSON.stringify(profile));cart=[];renderCart();
+      showMessage("আপনার অর্ডার গ্রহণ করা হয়েছে! অর্ডার Firebase-এ সংরক্ষিত হয়েছে।");
+      showPage("home");
+    }catch(err){showMessage("অর্ডার করা যায়নি: "+(err.message||friendlyError(err.code)));}
+  }
+</script>
+</body>
+</html>
