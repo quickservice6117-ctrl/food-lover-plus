@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#146c43">
+  <title>Food Lover Plus — Delivery Dashboard</title>
+  <style>
+    :root{--green:#146c43;--green2:#198754;--bg:#f4f7f5;--ink:#17231c;--muted:#66736b;--line:#dce6df;--red:#b42318}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,"Noto Sans Bengali",sans-serif}
+    .wrap{max-width:760px;margin:0 auto;padding:18px 14px 40px}.head{background:linear-gradient(135deg,#105b39,#198754);color:#fff;padding:23px 20px;border-radius:18px;margin:8px 0 18px}
+    h1{font-size:24px;margin:0 0 7px}.head p{margin:0;opacity:.9;font-size:14px}
+    .card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;margin:13px 0;box-shadow:0 4px 18px #173c2510}
+    .tabs{display:flex;gap:8px;margin-bottom:16px}.tabs button{flex:1;padding:12px;border:1px solid var(--line);border-radius:10px;background:#f7faf8;font-weight:700;color:var(--green)}
+    .tabs button.active{background:var(--green);color:#fff;border-color:var(--green)}
+    label{display:block;font-size:14px;font-weight:700;margin:12px 0 6px}input{width:100%;padding:13px;border:1px solid #cbd8cf;border-radius:10px;font-size:16px;background:#fff}
+    button.action{width:100%;padding:13px;border:0;border-radius:10px;background:var(--green);color:#fff;font-size:16px;font-weight:700;margin-top:15px}
+    button.secondary{background:#eaf3ed;color:var(--green);border:1px solid #cfe1d4}
+    button:disabled{opacity:.55}
+    .hint{font-size:13px;color:var(--muted);line-height:1.6}.status{padding:12px;border-radius:10px;background:#eef5f0;margin:12px 0;line-height:1.55;white-space:pre-wrap}
+    .error{background:#fff0ef;color:var(--red)}.success{background:#eaf7ee;color:#17623a}
+    .hidden{display:none!important}.order{border:1px solid var(--line);padding:14px;border-radius:12px;margin:10px 0}
+    .order h3{margin:0 0 8px;font-size:17px}.order p{margin:5px 0;font-size:14px;line-height:1.5}
+    .order select{width:100%;padding:11px;border:1px solid var(--line);border-radius:9px;margin-top:8px}
+    .row{display:flex;gap:9px}.row button{flex:1}.small{font-size:12px;color:var(--muted)}
+    .topline{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.topline h2{margin:0;font-size:20px}
+    @media(max-width:480px){.wrap{padding:10px}.head{padding:20px 16px}.card{padding:15px}}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header class="head">
+    <h1>Food Lover Plus</h1>
+    <p>Delivery Man Dashboard</p>
+  </header>
+
+  <section id="authCard" class="card">
+    <div class="tabs">
+      <button id="loginTab" class="active" type="button">Login</button>
+      <button id="signupTab" type="button">Sign Up</button>
+    </div>
+    <div id="loginPanel">
+      <h2>ডেলিভারি ম্যান লগইন</h2>
+      <form id="loginForm">
+        <label for="loginEmail">Gmail / Email</label>
+        <input id="loginEmail" type="email" autocomplete="username" required placeholder="আপনার ইমেইল">
+        <label for="loginPassword">Password</label>
+        <input id="loginPassword" type="password" autocomplete="current-password" required placeholder="পাসওয়ার্ড">
+        <button class="action" type="submit">Login করুন</button>
+      </form>
+    </div>
+    <div id="signupPanel" class="hidden">
+      <h2>ডেলিভারি ম্যান আবেদন</h2>
+      <p class="hint">অ্যাকাউন্ট তৈরি করার পর Admin অনুমোদন দিলে আপনি ড্যাশবোর্ড ব্যবহার করতে পারবেন।</p>
+      <form id="signupForm">
+        <label for="fullName">আপনার নাম</label>
+        <input id="fullName" type="text" required maxlength="80" placeholder="সম্পূর্ণ নাম">
+        <label for="phone">মোবাইল নম্বর</label>
+        <input id="phone" type="tel" required maxlength="25" placeholder="01XXXXXXXXX">
+        <label for="signupEmail">Gmail / Email</label>
+        <input id="signupEmail" type="email" autocomplete="username" required placeholder="আপনার ইমেইল">
+        <label for="signupPassword">Password (কমপক্ষে ৬ অক্ষর)</label>
+        <input id="signupPassword" type="password" autocomplete="new-password" minlength="6" required placeholder="পাসওয়ার্ড">
+        <button class="action" type="submit">অ্যাকাউন্ট তৈরি ও আবেদন</button>
+      </form>
+    </div>
+    <div id="authMessage" class="status hidden" role="status"></div>
+  </section>
+
+  <section id="dashboard" class="hidden">
+    <div class="card">
+      <div class="topline"><h2>ডেলিভারি ড্যাশবোর্ড</h2><button id="logoutBtn" class="action secondary" style="width:auto;margin:0;padding:10px 14px" type="button">Logout</button></div>
+      <p id="workerInfo" class="hint"></p>
+      <div id="dashMessage" class="status">আপনার অর্ডার লোড হচ্ছে...</div>
+      <div class="row">
+        <button id="startGpsBtn" class="action" type="button">লাইভ লোকেশন চালু</button>
+        <button id="stopGpsBtn" class="action secondary" type="button">লোকেশন বন্ধ</button>
+      </div>
+      <p class="small">লোকেশন শেয়ার করতে ফোনের Location ও Browser permission Allow করুন। ব্রাউজার খোলা/সক্রিয় থাকলে লোকেশন আপডেট হবে; বন্ধ থাকলে ২৪ ঘণ্টা ব্যাকগ্রাউন্ড ট্র্যাকিং নিশ্চিত নয়।</p>
+    </div>
+    <div class="card">
+      <h2>আমার অ্যাসাইন করা অর্ডার</h2>
+      <div id="ordersList"><p class="hint">অর্ডার লোড হচ্ছে...</p></div>
+    </div>
+  </section>
+</div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
+  import {
+    getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword,
+    signOut, onAuthStateChanged
+  } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
+  import {
+    getDatabase, ref, set, get, update, onValue, query, orderByChild, equalTo
+  } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-database.js";
+
+  // Firebase Console > Project settings > General > Your apps > SDK setup থেকে নেওয়া Config
+  const firebaseConfig = {
+    apiKey: "AIzaSyDYTgRvvXgGjQoQO9LwviomMxYcVIenFc4",
+    authDomain: "food-lover-plus-f9494.firebaseapp.com",
+    databaseURL: "https://food-lover-plus-f9494-default-rtdb.asia-southeast1.firebasedatabase.app",
+    projectId: "food-lover-plus-f9494",
+    storageBucket: "food-lover-plus-f9494.firebasestorage.app",
+    messagingSenderId: "911677849455",
+    appId: "1:911677849455:web:4b93f02916bfcdde7cb29a"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getDatabase(app);
+
+  const $ = id => document.getElementById(id);
+  const ADMIN_UID = "zNqElBtv2VNaXLZvj0fJghZbsig1";
+  let currentUser = null;
+  let ordersUnsubscribe = null;
+  let gpsWatchId = null;
+
+  function showMessage(id, message, type="") {
+    const el = $(id);
+    el.textContent = message;
+    el.className = "status" + (type ? " " + type : "");
+    el.classList.remove("hidden");
+  }
+  function friendlyError(error) {
+    const code = error?.code || "";
+    const messages = {
+      "auth/api-key-not-valid": "Firebase API Key গ্রহণ করেনি। Firebase Console-এর Web App Config থেকে apiKey হুবহু মিলিয়ে দেখুন।",
+      "auth/email-already-in-use": "এই ইমেইল দিয়ে আগে থেকেই অ্যাকাউন্ট আছে। Login করুন।",
+      "auth/invalid-email": "ইমেইল ঠিকানাটি সঠিক নয়।",
+      "auth/weak-password": "পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের দিন।",
+      "auth/invalid-credential": "ইমেইল অথবা পাসওয়ার্ড সঠিক নয়।",
+      "auth/user-not-found": "এই ইমেইলে কোনো অ্যাকাউন্ট পাওয়া যায়নি।",
+      "auth/wrong-password": "পাসওয়ার্ড সঠিক নয়।",
+      "auth/network-request-failed": "ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।",
+      "PERMISSION_DENIED": "Firebase Database Rules অনুমতি দেয়নি। Rules এবং Database path পরীক্ষা করতে হবে।"
+    };
+    return messages[code] || (error?.message || "একটি সমস্যা হয়েছে। আবার চেষ্টা করুন।");
+  }
+
+  function setTab(tab) {
+    const login = tab === "login";
+    $("loginPanel").classList.toggle("hidden", !login);
+    $("signupPanel").classList.toggle("hidden", login);
+    $("loginTab").classList.toggle("active", login);
+    $("signupTab").classList.toggle("active", !login);
+    $("authMessage").classList.add("hidden");
+  }
+  $("loginTab").addEventListener("click", () => setTab("login"));
+  $("signupTab").addEventListener("click", () => setTab("signup"));
+
+  $("signupForm").addEventListener("submit", async e => {
+    e.preventDefault();
+    const name = $("fullName").value.trim();
+    const phone = $("phone").value.trim();
+    const email = $("signupEmail").value.trim();
+    const password = $("signupPassword").value;
+    const button = e.submitter;
+    button.disabled = true;
+    try {
+      const credential = await createUserWithEmailAndPassword(auth, email, password);
+      const uid = credential.user.uid;
+      try {
+        await set(ref(db, `deliveryApplications/${uid}`), {
+          uid, name, phone, email, status: "pending", appliedAt: Date.now()
+        });
+      } catch (dbError) {
+        showMessage("authMessage",
+          "Firebase Auth-এ অ্যাকাউন্ট তৈরি হয়েছে, কিন্তু আবেদন Database-এ সেভ হয়নি। একই ইমেইলে আবার Sign Up করবেন না। Database Rules ঠিক করে এই UID-এর আবেদন সেভ করতে হবে। UID: " + uid + "\nকারণ: " + friendlyError(dbError),
+          "error");
+        await signOut(auth);
+        return;
+      }
+      showMessage("authMessage", "অ্যাকাউন্ট তৈরি হয়েছে। Admin অনুমোদনের অপেক্ষায় থাকুন। অনুমোদন হলে একই Email ও Password দিয়ে Login করুন।", "success");
+      await signOut(auth);
+      $("signupForm").reset();
+      setTab("login");
+    } catch (error) {
+      showMessage("authMessage", "অ্যাকাউন্ট তৈরি হয়নি: " + friendlyError(error) + " (" + (error.code || "unknown") + ")", "error");
+    } finally {
+      button.disabled = false;
+    }
+  });
+
+  $("loginForm").addEventListener("submit", async e => {
+    e.preventDefault();
+    const button = e.submitter;
+    button.disabled = true;
+    try {
+      await signInWithEmailAndPassword(auth, $("loginEmail").value.trim(), $("loginPassword").value);
+    } catch (error) {
+      showMessage("authMessage", "Login হয়নি: " + friendlyError(error) + " (" + (error.code || "unknown") + ")", "error");
+    } finally {
+      button.disabled = false;
+    }
+  });
+
+  async function enterDashboard(user) {
+    $("authCard").classList.add("hidden");
+    $("dashboard").classList.remove("hidden");
+    $("workerInfo").textContent = "লগইন: " + (user.email || "");
+    try {
+      const roleSnap = await get(ref(db, `roles/${user.uid}`));
+      const role = roleSnap.val();
+      if (role !== "delivery" && user.uid !== ADMIN_UID) {
+        const appSnap = await get(ref(db, `deliveryApplications/${user.uid}`));
+        const application = appSnap.val();
+        await signOut(auth);
+        $("dashboard").classList.add("hidden");
+        $("authCard").classList.remove("hidden");
+        if (application?.status === "rejected") {
+          showMessage("authMessage", "আপনার ডেলিভারি ম্যান আবেদন Admin গ্রহণ করেননি। Admin-এর সঙ্গে যোগাযোগ করুন।", "error");
+        } else if (application) {
+          showMessage("authMessage", "আপনার আবেদন এখনো Admin অনুমোদন করেননি। Status: " + (application.status || "pending"), "");
+        } else {
+          showMessage("authMessage", "এই অ্যাকাউন্টের ডেলিভারি ম্যান আবেদন পাওয়া যায়নি। Sign Up করে আবেদন করুন।", "error");
+        }
+        return;
+      }
+      watchOrders(user.uid);
+    } catch (error) {
+      await signOut(auth);
+      $("dashboard").classList.add("hidden");
+      $("authCard").classList.remove("hidden");
+      showMessage("authMessage", "অনুমতি বা ডেটা পড়তে সমস্যা: " + friendlyError(error), "error");
+    }
+  }
+
+  function watchOrders(uid) {
+    if (ordersUnsubscribe) ordersUnsubscribe();
+    const assignedQuery = query(ref(db, "orders"), orderByChild("deliveryManUid"), equalTo(uid));
+    ordersUnsubscribe = onValue(assignedQuery, snapshot => {
+      const list = $("ordersList");
+      list.innerHTML = "";
+      if (!snapshot.exists()) {
+        list.innerHTML = '<p class="hint">এখনো কোনো অর্ডার আপনাকে অ্যাসাইন করা হয়নি।</p>';
+        showMessage("dashMessage", "আপনি লগইন করেছেন। নতুন অ্যাসাইন করা অর্ডার এখানে দেখা যাবে।", "success");
+        return;
+      }
+      const orders = snapshot.val();
+      const entries = Object.entries(orders);
+      showMessage("dashMessage", "মোট অ্যাসাইন করা অর্ডার: " + entries.length, "success");
+      entries.forEach(([orderId, order]) => {
+        const card = document.createElement("article");
+        card.className = "order";
+        const title = document.createElement("h3");
+        title.textContent = "অর্ডার #" + orderId;
+        card.appendChild(title);
+        const details = [
+          ["Customer", order.customerName || order.name || "—"],
+          ["Phone", order.customerPhone || order.phone || "—"],
+          ["Address", order.address || order.customerAddress || "—"],
+          ["Status", order.status || "Pending"],
+          ["Total", order.total ?? order.totalAmount ?? "—"]
+        ];
+        details.forEach(([label, value]) => {
+          const p = document.createElement("p");
+          p.textContent = label + ": " + value;
+          card.appendChild(p);
+        });
+        const select = document.createElement("select");
+        ["Accepted", "Picked Up", "On the Way", "Delivered"].forEach(status => {
+          const option = document.createElement("option");
+          option.value = status; option.textContent = status;
+          if ((order.status || "") === status) option.selected = true;
+          select.appendChild(option);
+        });
+        select.addEventListener("change", async () => {
+          try {
+            const changes = {status: select.value};
+            if (select.value === "Delivered") changes.deliveredAt = Date.now();
+            await update(ref(db, `orders/${orderId}`), changes);
+            showMessage("dashMessage", "অর্ডার #" + orderId + " এর Status আপডেট হয়েছে।", "success");
+          } catch (error) {
+            showMessage("dashMessage", "Status আপডেট হয়নি: " + friendlyError(error), "error");
+          }
+        });
+        card.appendChild(select);
+        list.appendChild(card);
+      });
+    }, error => showMessage("dashMessage", "অর্ডার পড়া যায়নি: " + friendlyError(error), "error"));
+  }
+
+  $("startGpsBtn").addEventListener("click", () => {
+    if (!currentUser) return;
+    if (!navigator.geolocation) {
+      showMessage("dashMessage", "এই ব্রাউজারে GPS সুবিধা নেই।", "error"); return;
+    }
+    if (gpsWatchId !== null) navigator.geolocation.clearWatch(gpsWatchId);
+    showMessage("dashMessage", "লোকেশন নেওয়া হচ্ছে... ফোনে Location permission Allow করুন।");
+    gpsWatchId = navigator.geolocation.watchPosition(async position => {
+      const {latitude, longitude, accuracy} = position.coords;
+      try {
+        await set(ref(db, `deliveryLocations/${currentUser.uid}`), {
+          uid: currentUser.uid, latitude, longitude, accuracy,
+          updatedAt: Date.now(), sharing: true
+        });
+        showMessage("dashMessage", "লাইভ লোকেশন আপডেট হচ্ছে। সর্বশেষ আপডেট: " + new Date().toLocaleTimeString("bn-BD"), "success");
+      } catch (error) {
+        showMessage("dashMessage", "লোকেশন সেভ হয়নি: " + friendlyError(error), "error");
+      }
+    }, error => {
+      showMessage("dashMessage", "GPS সমস্যা: " + error.message + "। Browser location permission এবং HTTPS পরীক্ষা করুন।", "error");
+    }, {enableHighAccuracy: true, maximumAge: 5000, timeout: 20000});
+  });
+
+  $("stopGpsBtn").addEventListener("click", async () => {
+    if (gpsWatchId !== null) navigator.geolocation.clearWatch(gpsWatchId);
+    gpsWatchId = null;
+    if (currentUser) {
+      try {
+        await update(ref(db, `deliveryLocations/${currentUser.uid}`), {sharing: false, updatedAt: Date.now()});
+        showMessage("dashMessage", "লোকেশন শেয়ার বন্ধ করা হয়েছে।", "success");
+      } catch (error) {
+        showMessage("dashMessage", "লোকেশন বন্ধের তথ্য সেভ হয়নি: " + friendlyError(error), "error");
+      }
+    }
+  });
+
+  $("logoutBtn").addEventListener("click", async () => {
+    if (gpsWatchId !== null) navigator.geolocation.clearWatch(gpsWatchId);
+    gpsWatchId = null;
+    if (ordersUnsubscribe) ordersUnsubscribe();
+    await signOut(auth);
+  });
+
+  onAuthStateChanged(auth, user => {
+    currentUser = user;
+    if (user) enterDashboard(user);
+    else {
+      if (ordersUnsubscribe) ordersUnsubscribe();
+      $("dashboard").classList.add("hidden");
+      $("authCard").classList.remove("hidden");
+    }
+  });
+</script>
+</body>
+</html>
