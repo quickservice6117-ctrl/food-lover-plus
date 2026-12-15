@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Food Lover Plus | Shopkeeper Dashboard</title>
+  <style>
+    :root{--primary:#e85d04;--dark:#202124;--muted:#667085;--bg:#f5f6f8;--line:#e5e7eb;--green:#16803c;--red:#c62828}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Arial,"Noto Sans Bengali",sans-serif;color:var(--dark)}
+    header{background:linear-gradient(120deg,#d9480f,#f08c00);color:#fff;padding:22px 16px;text-align:center}
+    header h1{margin:0 0 6px;font-size:24px}header p{margin:0;font-size:14px}
+    main{max-width:850px;margin:22px auto;padding:0 14px}
+    .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px;box-shadow:0 3px 14px #1018280a}
+    h2{font-size:19px;margin:0 0 14px}h3{font-size:16px;margin:0 0 10px}
+    .tabs{display:flex;gap:8px;margin-bottom:16px}.tabs button{flex:1}
+    input,select{width:100%;padding:12px;border:1px solid #d0d5dd;border-radius:9px;font-size:15px;margin:6px 0 12px;background:#fff}
+    label{font-size:14px;font-weight:600}
+    button{border:0;border-radius:9px;padding:12px 16px;background:var(--primary);color:white;font-size:15px;font-weight:700;cursor:pointer}
+    button.secondary{background:#475467}button:disabled{opacity:.55;cursor:not-allowed}
+    .tabs button.active{background:#202124}.hidden{display:none!important}
+    .msg{padding:11px;border-radius:9px;background:#fff4e6;color:#8a3b00;margin:10px 0;font-size:14px;white-space:pre-wrap}
+    .success{background:#eaf7ee;color:var(--green)}.error{background:#fff0f0;color:var(--red)}
+    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+    .stat{background:#fff8f1;border:1px solid #ffdfc2;border-radius:12px;padding:15px}
+    .stat small{color:var(--muted);display:block;margin-bottom:8px}.stat strong{font-size:22px}
+    .row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+    .muted{color:var(--muted);font-size:13px}.table-wrap{overflow-x:auto}
+    table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);white-space:nowrap}th{background:#f9fafb}
+    .pill{display:inline-block;padding:4px 9px;border-radius:20px;background:#fff1db;color:#9a4b00;font-size:12px}
+    footer{text-align:center;color:var(--muted);font-size:12px;padding:18px}
+    @media(max-width:560px){.grid{grid-template-columns:1fr}.card{padding:15px}header h1{font-size:21px}}
+  </style>
+</head>
+<body>
+<header>
+  <h1>Food Lover Plus</h1>
+  <p>দোকানদার ড্যাশবোর্ড</p>
+</header>
+<main>
+  <section id="authSection" class="card">
+    <h2>দোকানদারের অ্যাকাউন্ট</h2>
+    <div class="tabs">
+      <button id="loginTab" class="active" type="button">লগইন</button>
+      <button id="signupTab" class="secondary" type="button">নতুন আবেদন</button>
+    </div>
+    <form id="loginForm">
+      <label>Gmail / ইমেইল</label><input id="loginEmail" type="email" autocomplete="username" required>
+      <label>পাসওয়ার্ড</label><input id="loginPassword" type="password" autocomplete="current-password" required>
+      <button id="loginBtn" type="submit">লগইন করুন</button>
+    </form>
+    <form id="signupForm" class="hidden">
+      <label>দোকানের নাম</label><input id="shopName" maxlength="100" required>
+      <label>মালিকের নাম</label><input id="ownerName" maxlength="80" required>
+      <label>মোবাইল নম্বর</label><input id="shopPhone" type="tel" minlength="8" maxlength="20" required>
+      <label>দোকানের ঠিকানা</label><input id="shopAddress" maxlength="300" required>
+      <label>Gmail / ইমেইল</label><input id="signupEmail" type="email" autocomplete="username" required>
+      <label>পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)</label><input id="signupPassword" type="password" minlength="6" autocomplete="new-password" required>
+      <button id="signupBtn" type="submit">আবেদন জমা দিন</button>
+    </form>
+    <div id="authMessage" class="msg hidden" role="status"></div>
+    <p class="muted">নতুন আবেদন জমা দিলে Admin অনুমোদন না করা পর্যন্ত ড্যাশবোর্ড ব্যবহার করা যাবে না।</p>
+  </section>
+
+  <section id="dashboardSection" class="hidden">
+    <div class="card">
+      <div class="row">
+        <div><h2 id="welcomeTitle">দোকানদার ড্যাশবোর্ড</h2><div id="shopAddressView" class="muted"></div></div>
+        <button id="logoutBtn" class="secondary" type="button">লগআউট</button>
+      </div>
+    </div>
+    <div class="grid">
+      <div class="stat"><small>বর্তমান ব্যালেন্স</small><strong id="balance">৳ 0.00</strong></div>
+      <div class="stat"><small>মোট বিক্রয় / জমা</small><strong id="sales">৳ 0.00</strong></div>
+      <div class="stat"><small>মোট কমিশন</small><strong id="commission">৳ 0.00</strong></div>
+      <div class="stat"><small>মোট উত্তোলন</small><strong id="withdrawn">৳ 0.00</strong></div>
+    </div>
+    <div class="card">
+      <h2>টাকা উত্তোলনের আবেদন</h2>
+      <form id="withdrawForm">
+        <label>উত্তোলনের পরিমাণ (টাকা)</label><input id="withdrawAmount" type="number" min="1" step="0.01" required>
+        <label>পেমেন্ট মাধ্যম</label>
+        <select id="payoutMethod" required>
+          <option value="">নির্বাচন করুন</option><option>bKash</option><option>Nagad</option><option>Bank</option>
+        </select>
+        <label>পেমেন্ট অ্যাকাউন্ট নম্বর / তথ্য</label><input id="payoutAccount" maxlength="100" required>
+        <button id="withdrawBtn" type="submit">উত্তোলনের আবেদন পাঠান</button>
+      </form>
+      <div id="withdrawMessage" class="msg hidden" role="status"></div>
+    </div>
+    <div class="card">
+      <h2>লেনদেনের ইতিহাস</h2>
+      <div class="table-wrap"><table><thead><tr><th>তারিখ</th><th>বিবরণ</th><th>পরিমাণ</th></tr></thead><tbody id="ledgerBody"><tr><td colspan="3">এখনো কোনো লেনদেন নেই।</td></tr></tbody></table></div>
+    </div>
+    <div class="card">
+      <h2>উত্তোলনের আবেদনের অবস্থা</h2>
+      <div class="table-wrap"><table><thead><tr><th>তারিখ</th><th>পরিমাণ</th><th>মাধ্যম</th><th>অবস্থা</th></tr></thead><tbody id="requestsBody"><tr><td colspan="4">কোনো আবেদন নেই।</td></tr></tbody></table></div>
+    </div>
+  </section>
+</main>
+<footer>Food Lover Plus · Shopkeeper Portal</footer>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+  import {
+    getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut,
+    onAuthStateChanged
+  } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+  import {
+    getDatabase, ref, get, set, push, query, orderByChild, equalTo
+  } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyDYTgRvvXGgjQoQO9lwviomMxYcVIenFc4",
+    authDomain: "food-lover-plus-f9494.firebaseapp.com",
+    databaseURL: "https://food-lover-plus-f9494-default-rtdb.asia-southeast1.firebasedatabase.app",
+    projectId: "food-lover-plus-f9494",
+    storageBucket: "food-lover-plus-f9494.firebasestorage.app",
+    messagingSenderId: "911677849455",
+    appId: "1:911677849455:web:4b93f02916bfcdde7cb29a"
+  };
+
+  const ADMIN_UID = "zNqElBtv2VNaXLZvj0fJghZbsig1";
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getDatabase(app);
+
+  const $ = id => document.getElementById(id);
+  let currentUser = null;
+  const money = n => "৳ " + (Number(n) || 0).toLocaleString("en-BD", {minimumFractionDigits:2, maximumFractionDigits:2});
+  const dateText = n => n ? new Date(Number(n)).toLocaleString("bn-BD") : "—";
+
+  function showMessage(id, text, type="") {
+    const el = $(id); el.textContent = text; el.className = "msg" + (type ? " " + type : "");
+    el.classList.remove("hidden");
+  }
+  function clearMessage(id) { $(id).classList.add("hidden"); }
+  function setBusy(button, busy, text) { button.disabled = busy; if (busy) { button.dataset.oldText = button.textContent; button.textContent = text; } else if (button.dataset.oldText) button.textContent = button.dataset.oldText; }
+
+  $("loginTab").onclick = () => {
+    $("loginForm").classList.remove("hidden"); $("signupForm").classList.add("hidden");
+    $("loginTab").classList.add("active"); $("signupTab").classList.remove("active"); $("signupTab").classList.add("secondary");
+    clearMessage("authMessage");
+  };
+  $("signupTab").onclick = () => {
+    $("signupForm").classList.remove("hidden"); $("loginForm").classList.add("hidden");
+    $("signupTab").classList.add("active"); $("signupTab").classList.remove("secondary"); $("loginTab").classList.remove("active"); $("loginTab").classList.add("secondary");
+    clearMessage("authMessage");
+  };
+
+  $("signupForm").addEventListener("submit", async e => {
+    e.preventDefault(); clearMessage("authMessage"); setBusy($("signupBtn"), true, "আবেদন পাঠানো হচ্ছে...");
+    try {
+      const name = $("shopName").value.trim();
+      const owner = $("ownerName").value.trim();
+      const phone = $("shopPhone").value.trim();
+      const address = $("shopAddress").value.trim();
+      const email = $("signupEmail").value.trim();
+      const password = $("signupPassword").value;
+      const credential = await createUserWithEmailAndPassword(auth, email, password);
+      const uid = credential.user.uid;
+      await set(ref(db, `shopkeeperApplications/${uid}`), {
+        uid, name, owner, phone, address, email, status: "pending", appliedAt: Date.now()
+      });
+      await signOut(auth);
+      $("signupForm").reset();
+      $("loginTab").click();
+      showMessage("authMessage", "আপনার আবেদন সফলভাবে জমা হয়েছে। Admin অনুমোদন দিলে লগইন করতে পারবেন।", "success");
+    } catch (err) {
+      console.error(err);
+      let msg = err.message || "আবেদন জমা দেওয়া যায়নি।";
+      if (err.code === "auth/api-key-not-valid") msg = "Firebase API Key গ্রহণ করা হয়নি। Firebase Console থেকে Web App-এর সঠিক Configuration মিলিয়ে দেখুন।";
+      else if (err.code === "auth/email-already-in-use") msg = "এই ইমেইল দিয়ে আগে অ্যাকাউন্ট খোলা হয়েছে। লগইন করুন।";
+      else if (err.code === "auth/weak-password") msg = "পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।";
+      else if (err.code === "PERMISSION_DENIED" || err.code === "database/permission-denied") msg = "Database Rules আবেদন জমা দিতে বাধা দিচ্ছে। shopkeeperApplications Rules পরীক্ষা করুন।";
+      showMessage("authMessage", "আবেদন ব্যর্থ: " + msg, "error");
+    } finally { setBusy($("signupBtn"), false); }
+  });
+
+  $("loginForm").addEventListener("submit", async e => {
+    e.preventDefault(); clearMessage("authMessage"); setBusy($("loginBtn"), true, "লগইন হচ্ছে...");
+    try {
+      await signInWithEmailAndPassword(auth, $("loginEmail").value.trim(), $("loginPassword").value);
+    } catch (err) {
+      console.error(err);
+      let msg = err.message || "লগইন করা যায়নি।";
+      if (err.code === "auth/api-key-not-valid") msg = "Firebase API Key ভুল বা নিষিদ্ধ। Firebase Configuration ও API restrictions পরীক্ষা করুন।";
+      else if (err.code === "auth/invalid-credential" || err.code === "auth/wrong-password" || err.code === "auth/user-not-found") msg = "ইমেইল অথবা পাসওয়ার্ড সঠিক নয়।";
+      showMessage("authMessage", "লগইন ব্যর্থ: " + msg, "error");
+    } finally { setBusy($("loginBtn"), false); }
+  });
+
+  async function loadDashboard(user) {
+    currentUser = user;
+    const roleSnap = await get(ref(db, `roles/${user.uid}`));
+    if (user.uid !== ADMIN_UID && roleSnap.val() !== "shopkeeper") {
+      const appSnap = await get(ref(db, `shopkeeperApplications/${user.uid}`));
+      await signOut(auth);
+      const status = appSnap.child("status").val();
+      showMessage("authMessage", status === "rejected"
+        ? "আপনার দোকানদার আবেদন বাতিল করা হয়েছে। Admin-এর সঙ্গে যোগাযোগ করুন।"
+        : status === "pending"
+          ? "আপনার আবেদন এখনো Admin অনুমোদন করেননি। পরে আবার চেষ্টা করুন।"
+          : "এই অ্যাকাউন্টের দোকানদার অনুমোদন পাওয়া যায়নি। Admin-এর সঙ্গে যোগাযোগ করুন।", "error");
+      return;
+    }
+
+    $("authSection").classList.add("hidden"); $("dashboardSection").classList.remove("hidden");
+    const shopSnap = await get(ref(db, `shops/${user.uid}`));
+    const shop = shopSnap.val() || {};
+    $("welcomeTitle").textContent = (shop.name || shop.shopName || user.email) + " — ড্যাশবোর্ড";
+    $("shopAddressView").textContent = shop.address || "";
+
+    await refreshWallet(user.uid);
+    await refreshLedger(user.uid);
+    await refreshWithdrawals(user.uid);
+  }
+
+  async function refreshWallet(uid) {
+    const snap = await get(ref(db, `merchantWallets/${uid}`));
+    const w = snap.val() || {};
+    $("balance").textContent = money(w.balance ?? w.availableBalance ?? 0);
+    $("sales").textContent = money(w.totalSales ?? w.totalCredit ?? 0);
+    $("commission").textContent = money(w.totalCommission ?? w.commission ?? 0);
+    $("withdrawn").textContent = money(w.totalWithdrawn ?? w.withdrawn ?? 0);
+  }
+  async function refreshLedger(uid) {
+    const snap = await get(ref(db, `merchantLedger/${uid}`));
+    const body = $("ledgerBody"); body.innerHTML = "";
+    if (!snap.exists()) { body.innerHTML = '<tr><td colspan="3">এখনো কোনো লেনদেন নেই।</td></tr>'; return; }
+    const rows = Object.values(snap.val()).sort((a,b) => (b.createdAt||b.timestamp||0)-(a.createdAt||a.timestamp||0));
+    rows.forEach(item => {
+      const tr = document.createElement("tr");
+      const td1 = document.createElement("td"); td1.textContent = dateText(item.createdAt || item.timestamp);
+      const td2 = document.createElement("td"); td2.textContent = item.description || item.type || "লেনদেন";
+      const td3 = document.createElement("td"); td3.textContent = money(item.amount);
+      tr.append(td1,td2,td3); body.appendChild(tr);
+    });
+  }
+  async function refreshWithdrawals(uid) {
+    const snap = await get(ref(db, `withdrawalRequests/${uid}`));
+    const body = $("requestsBody"); body.innerHTML = "";
+    if (!snap.exists()) { body.innerHTML = '<tr><td colspan="4">কোনো আবেদন নেই।</td></tr>'; return; }
+    Object.values(snap.val()).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)).forEach(item => {
+      const tr = document.createElement("tr");
+      [dateText(item.createdAt), money(item.amount), item.method || "—", item.status || "pending"].forEach(value => {
+        const td = document.createElement("td"); td.textContent = value; tr.appendChild(td);
+      });
+      body.appendChild(tr);
+    });
+  }
+
+  $("withdrawForm").addEventListener("submit", async e => {
+    e.preventDefault(); clearMessage("withdrawMessage");
+    if (!currentUser) return;
+    setBusy($("withdrawBtn"), true, "আবেদন পাঠানো হচ্ছে...");
+    try {
+      const amount = Number($("withdrawAmount").value);
+      const method = $("payoutMethod").value;
+      const payoutAccount = $("payoutAccount").value.trim();
+      const walletSnap = await get(ref(db, `merchantWallets/${currentUser.uid}`));
+      const wallet = walletSnap.val() || {};
+      const balance = Number(wallet.balance ?? wallet.availableBalance ?? 0);
+      if (!Number.isFinite(amount) || amount <= 0) throw new Error("সঠিক উত্তোলনের পরিমাণ লিখুন।");
+      if (amount > balance) throw new Error("আপনার বর্তমান ব্যালেন্সের চেয়ে বেশি টাকা উত্তোলন করা যাবে না।");
+      const shopSnap = await get(ref(db, `shops/${currentUser.uid}`));
+      const shop = shopSnap.val() || {};
+      const requestRef = push(ref(db, `withdrawalRequests/${currentUser.uid}`));
+      await set(requestRef, {
+        shopId: currentUser.uid,
+        shopName: shop.name || shop.shopName || "Shopkeeper",
+        amount, method, payoutAccount, status: "pending", createdAt: Date.now()
+      });
+      $("withdrawForm").reset();
+      showMessage("withdrawMessage", "উত্তোলনের আবেদন জমা হয়েছে। Admin পর্যালোচনা করবেন।", "success");
+      await refreshWithdrawals(currentUser.uid);
+    } catch (err) {
+      console.error(err); showMessage("withdrawMessage", "আবেদন ব্যর্থ: " + (err.message || "আবার চেষ্টা করুন।"), "error");
+    } finally { setBusy($("withdrawBtn"), false); }
+  });
+
+  $("logoutBtn").onclick = async () => { await signOut(auth); };
+  onAuthStateChanged(auth, async user => {
+    if (!user) {
+      currentUser = null; $("dashboardSection").classList.add("hidden"); $("authSection").classList.remove("hidden");
+      return;
+    }
+    try { await loadDashboard(user); }
+    catch (err) {
+      console.error(err); showMessage("authMessage", "ড্যাশবোর্ড খুলতে সমস্যা: " + (err.message || "Database Rules পরীক্ষা করুন।"), "error");
+      try { await signOut(auth); } catch {}
+    }
+  });
+</script>
+</body>
+</html>
